@@ -8,6 +8,6 @@ class VersionTest {
 
   @Test
   void versionMatchesExpected() {
-    assertEquals("13.2.0", Version.VERSION);
+    assertEquals("13.3.0", Version.VERSION);
   }
 }

@@ -15,6 +15,7 @@ import com.smileidentity.errors.InvalidRequestException;
 import com.smileidentity.errors.NotFoundException;
 import com.smileidentity.errors.PaymentRequiredException;
 import com.smileidentity.errors.PermissionException;
+import com.smileidentity.errors.SmileIDException;
 import com.smileidentity.errors.ValidationException;
 import com.smileidentity.generated.models.AcceptedResponse;
 import com.smileidentity.generated.models.AmlMonitoringNewsParams;
@@ -39,6 +40,8 @@ import com.smileidentity.generated.models.MetadataEntry;
 import com.smileidentity.generated.models.OneTimeAmlAcceptedResponse;
 import com.smileidentity.generated.models.OneTimeAmlCallback;
 import com.smileidentity.generated.models.OneTimeAmlParams;
+import com.smileidentity.generated.models.RateLimitResetParams;
+import com.smileidentity.generated.models.RateLimitResetResponse;
 import com.smileidentity.generated.models.ReplayCallbackResponse;
 import com.smileidentity.generated.models.ReplayParams;
 import com.smileidentity.generated.models.ReportFraudParams;
@@ -800,6 +803,58 @@ class GoldenFixturesTest {
     RecordedRequest idStatus = server.takeRequest();
     assertEquals("/v3/services/id_status?country=NG&id_type=NIN", idStatus.getPath());
     assertNotNull(idStatus.getHeader("SmileID-Token"));
+  }
+
+  @Test
+  void resetIdNumberRateLimitIsMultipartWithTokenAndNoProduct() throws Exception {
+    enqueueToken();
+    server.enqueue(
+        TestSupport.json(200, "{\"message\":\"Rate limit reset successful\",\"status\":\"OK\"}"));
+
+    RateLimitResetResponse response =
+        smile
+            .services()
+            .resetIdNumberRateLimit(
+                RateLimitResetParams.builder()
+                    .country("NG")
+                    .idType("BVN")
+                    .idNumber("00000000000")
+                    .build());
+
+    RecordedRequest token = server.takeRequest();
+    assertFalse(token.getBody().readUtf8().contains("product"));
+    RecordedRequest r = server.takeRequest();
+    assertEquals("POST", r.getMethod());
+    assertEquals("/v3/services/id_number_rate_limit_reset", r.getPath());
+    assertNotNull(r.getHeader("SmileID-Token"));
+    List<TestPart> parts = MultipartParser.parse(r);
+    assertEquals(3, parts.size());
+    assertEquals("NG", MultipartParser.single(parts, "country").body);
+    assertEquals("BVN", MultipartParser.single(parts, "id_type").body);
+    assertEquals("00000000000", MultipartParser.single(parts, "id_number").body);
+    assertEquals("Rate limit reset successful", response.getMessage());
+    assertEquals("OK", response.getStatus());
+  }
+
+  @Test
+  void resetIdNumberRateLimitIsNotRetried() throws Exception {
+    enqueueToken();
+    server.enqueue(
+        TestSupport.json(
+            500,
+            "{\"message\":\"An unexpected error occurred.\",\"status\":\"Internal Server Error\"}"));
+    assertThrows(
+        SmileIDException.class,
+        () ->
+            smile
+                .services()
+                .resetIdNumberRateLimit(
+                    RateLimitResetParams.builder()
+                        .country("NG")
+                        .idType("BVN")
+                        .idNumber("1")
+                        .build()));
+    assertEquals(2, server.getRequestCount());
   }
 
   // ---------------------------------------------------------------- §7 through the transport

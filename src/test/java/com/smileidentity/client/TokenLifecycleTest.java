@@ -25,6 +25,7 @@ import com.smileidentity.generated.models.EnhancedDocumentVerificationParams;
 import com.smileidentity.generated.models.EnhancedKycParams;
 import com.smileidentity.generated.models.EnrollParams;
 import com.smileidentity.generated.models.FraudReason;
+import com.smileidentity.generated.models.RateLimitResetParams;
 import com.smileidentity.generated.models.ReportFraudParams;
 import com.smileidentity.generated.models.ResidencyDocumentVerificationParams;
 import com.smileidentity.generated.models.UserDetails;
@@ -290,7 +291,18 @@ class TokenLifecycleTest {
                             .reason(FraudReason.ACCOUNT_TAKEOVER)
                             .reportedBy("risk@partner.example")
                             .build())),
-        operation("id_status", "/v3/services/id_status", c -> c.services().idStatus("NG", "NIN")));
+        operation("id_status", "/v3/services/id_status", c -> c.services().idStatus("NG", "NIN")),
+        operation(
+            "id_number_rate_limit_reset",
+            "/v3/services/id_number_rate_limit_reset",
+            c ->
+                c.services()
+                    .resetIdNumberRateLimit(
+                        RateLimitResetParams.builder()
+                            .country("NG")
+                            .idType("BVN")
+                            .idNumber("00000000000")
+                            .build())));
   }
 
   @Test

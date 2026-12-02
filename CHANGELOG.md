@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [13.4.0] - 2026-12-02
+
 ### Added
 
 * `services().resetIdNumberRateLimit(params)` — `POST /v3/services/id_number_rate_limit_reset`. Clears the rate limit block on one ID number and returns `RateLimitResetResponse`. The token carries no product claim. It is never retried.
@@ -93,7 +95,8 @@ First public release.
 - A typed error hierarchy under `com.smileidentity.errors`, one class per
   HTTP status plus connection and timeout failures.
 
-[Unreleased]: https://github.com/smileidentity/smileid-sdk-java/compare/v13.3.0...HEAD
+[Unreleased]: https://github.com/smileidentity/smileid-sdk-java/compare/v13.4.0...HEAD
+[13.4.0]: https://github.com/smileidentity/smileid-sdk-java/compare/v13.3.0...v13.4.0
 [13.3.0]: https://github.com/smileidentity/smileid-sdk-java/compare/v13.2.0...v13.3.0
 [13.2.0]: https://github.com/smileidentity/smileid-sdk-java/compare/v13.1.0...v13.2.0
 [13.1.0]: https://github.com/smileidentity/smileid-sdk-java/compare/v13.0.0...v13.1.0

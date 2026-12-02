@@ -500,6 +500,11 @@ smile.services().supportedDocuments(SupportedDocumentsParams.builder()
 
 // Token required:
 smile.services().idStatus("NG", "NIN");
+
+// Clear the rate limit block on one ID number (token without a product):
+RateLimitResetResponse reset = smile.services().resetIdNumberRateLimit(
+    RateLimitResetParams.builder()
+        .country("NG").idType("BVN").idNumber("00000000000").build());
 ```
 
 ## Error handling

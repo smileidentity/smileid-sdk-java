@@ -1,13 +1,18 @@
 package com.smileidentity.generated.operations;
 
 import com.smileidentity.client.ApiRequest;
+import com.smileidentity.client.Part;
 import com.smileidentity.client.RequestOptions;
 import com.smileidentity.client.Transport;
 import com.smileidentity.generated.models.BankCodesResponse;
 import com.smileidentity.generated.models.IdStatusResponse;
+import com.smileidentity.generated.models.RateLimitResetParams;
+import com.smileidentity.generated.models.RateLimitResetResponse;
 import com.smileidentity.generated.models.SupportedDocumentsParams;
 import com.smileidentity.generated.models.SupportedDocumentsResponse;
 import com.smileidentity.generated.models.SupportedIdTypesResponse;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Thin per-operation functions for the /v3/services endpoints (spec §6.12–§6.15). The three list
@@ -84,5 +89,23 @@ public final class ServicesOperations {
             .options(options)
             .build();
     return transport.execute(request, IdStatusResponse.class);
+  }
+
+  /** POST /v3/services/id_number_rate_limit_reset. Multipart, never retried. */
+  public static RateLimitResetResponse resetIdNumberRateLimit(
+      Transport transport, RateLimitResetParams params, RequestOptions options) {
+    List<Part> parts = new ArrayList<>();
+    OperationSupport.addText(parts, "country", params.getCountry());
+    OperationSupport.addText(parts, "id_type", params.getIdType());
+    OperationSupport.addText(parts, "id_number", params.getIdNumber());
+    ApiRequest request =
+        ApiRequest.builder()
+            .method("POST")
+            .path("/v3/services/id_number_rate_limit_reset")
+            .authenticated(true)
+            .multipart(parts)
+            .options(options)
+            .build();
+    return transport.execute(request, RateLimitResetResponse.class);
   }
 }

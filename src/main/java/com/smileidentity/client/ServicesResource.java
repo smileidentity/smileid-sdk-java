@@ -2,6 +2,8 @@ package com.smileidentity.client;
 
 import com.smileidentity.generated.models.BankCodesResponse;
 import com.smileidentity.generated.models.IdStatusResponse;
+import com.smileidentity.generated.models.RateLimitResetParams;
+import com.smileidentity.generated.models.RateLimitResetResponse;
 import com.smileidentity.generated.models.SupportedDocumentsParams;
 import com.smileidentity.generated.models.SupportedDocumentsResponse;
 import com.smileidentity.generated.models.SupportedIdTypesResponse;
@@ -63,5 +65,19 @@ public final class ServicesResource {
 
   public IdStatusResponse idStatus(String country, String idType, RequestOptions options) {
     return ServicesOperations.idStatus(transport, country, idType, options);
+  }
+
+  /**
+   * POST /v3/services/id_number_rate_limit_reset (token required, no product). Clears the rate
+   * limit block on one ID number. It succeeds whether or not the number was blocked. Multipart,
+   * never auto-retried.
+   */
+  public RateLimitResetResponse resetIdNumberRateLimit(RateLimitResetParams params) {
+    return resetIdNumberRateLimit(params, RequestOptions.none());
+  }
+
+  public RateLimitResetResponse resetIdNumberRateLimit(
+      RateLimitResetParams params, RequestOptions options) {
+    return ServicesOperations.resetIdNumberRateLimit(transport, params, options);
   }
 }

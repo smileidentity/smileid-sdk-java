@@ -1,5 +1,5 @@
 {
-  "spec_tag": "v3.1215.0",
+  "spec_tag": "v3.1254.0",
   "operations": {
     "getAmlMonitoringNews": {
       "method": "client.aml().monitoringNews",
@@ -33,6 +33,10 @@
         "job_id": {"unsupported": "The SDK doesn't read the job_id header. JobStatus.getJobId() comes from the response body.", "backfill": false},
         "user_id": {"unsupported": "The SDK doesn't read the user_id header. JobStatus.getUserId() comes from the response body.", "backfill": false}
       }
+    },
+    "resetIdNumberRateLimit": {
+      "method": "client.services().resetIdNumberRateLimit",
+      "path": "POST /v3/services/id_number_rate_limit_reset"
     },
     "replayCallback": {
       "method": "client.verifications().replay",

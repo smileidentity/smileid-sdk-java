@@ -22,6 +22,13 @@ public final class DocumentOperations {
 
   public static AcceptedResponse documentVerification(
       Transport transport, DocumentVerificationParams params, RequestOptions options) {
+    return transport.execute(
+        documentVerificationRequest(transport, params, options), AcceptedResponse.class);
+  }
+
+  /** Builds the documentVerification request without sending it. */
+  public static ApiRequest documentVerificationRequest(
+      Transport transport, DocumentVerificationParams params, RequestOptions options) {
     List<Part> parts = new ArrayList<>();
     OperationSupport.addBinary(
         parts, "selfie_image", params.getSelfieImage(), "selfie.jpg", OperationSupport.IMAGE_JPEG);
@@ -39,20 +46,25 @@ public final class DocumentOperations {
     OperationSupport.addPartnerParamsAndMetadata(
         parts, params.getPartnerParams(), params.getMetadata());
 
-    ApiRequest request =
-        ApiRequest.builder()
-            .method("POST")
-            .path("/v3/document_verification")
-            .authenticated(true)
-            .partnerIdHeader(true)
-            .userIdHeader(params.getUserId())
-            .multipart(parts)
-            .options(options)
-            .build();
-    return transport.execute(request, AcceptedResponse.class);
+    return ApiRequest.builder()
+        .method("POST")
+        .path("/v3/document_verification")
+        .authenticated(true)
+        .partnerIdHeader(true)
+        .userIdHeader(params.getUserId())
+        .multipart(parts)
+        .options(options)
+        .build();
   }
 
   public static AcceptedResponse enhancedDocumentVerification(
+      Transport transport, EnhancedDocumentVerificationParams params, RequestOptions options) {
+    return transport.execute(
+        enhancedDocumentVerificationRequest(transport, params, options), AcceptedResponse.class);
+  }
+
+  /** Builds the enhancedDocumentVerification request without sending it. */
+  public static ApiRequest enhancedDocumentVerificationRequest(
       Transport transport, EnhancedDocumentVerificationParams params, RequestOptions options) {
     List<Part> parts = new ArrayList<>();
     OperationSupport.addBinary(
@@ -71,20 +83,25 @@ public final class DocumentOperations {
     OperationSupport.addPartnerParamsAndMetadata(
         parts, params.getPartnerParams(), params.getMetadata());
 
-    ApiRequest request =
-        ApiRequest.builder()
-            .method("POST")
-            .path("/v3/enhanced_document_verification")
-            .authenticated(true)
-            .partnerIdHeader(true)
-            .userIdHeader(params.getUserId())
-            .multipart(parts)
-            .options(options)
-            .build();
-    return transport.execute(request, AcceptedResponse.class);
+    return ApiRequest.builder()
+        .method("POST")
+        .path("/v3/enhanced_document_verification")
+        .authenticated(true)
+        .partnerIdHeader(true)
+        .userIdHeader(params.getUserId())
+        .multipart(parts)
+        .options(options)
+        .build();
   }
 
   public static AcceptedResponse residencyDocumentVerification(
+      Transport transport, ResidencyDocumentVerificationParams params, RequestOptions options) {
+    return transport.execute(
+        residencyDocumentVerificationRequest(transport, params, options), AcceptedResponse.class);
+  }
+
+  /** Builds the residencyDocumentVerification request without sending it. */
+  public static ApiRequest residencyDocumentVerificationRequest(
       Transport transport, ResidencyDocumentVerificationParams params, RequestOptions options) {
     List<Part> parts = new ArrayList<>();
     OperationSupport.addBinary(
@@ -104,16 +121,14 @@ public final class DocumentOperations {
     OperationSupport.addPartnerParamsAndMetadata(
         parts, params.getPartnerParams(), params.getMetadata());
 
-    ApiRequest request =
-        ApiRequest.builder()
-            .method("POST")
-            .path("/v3/residency_document_verification")
-            .authenticated(true)
-            .partnerIdHeader(true)
-            .userIdHeader(params.getUserId())
-            .multipart(parts)
-            .options(options)
-            .build();
-    return transport.execute(request, AcceptedResponse.class);
+    return ApiRequest.builder()
+        .method("POST")
+        .path("/v3/residency_document_verification")
+        .authenticated(true)
+        .partnerIdHeader(true)
+        .userIdHeader(params.getUserId())
+        .multipart(parts)
+        .options(options)
+        .build();
   }
 }

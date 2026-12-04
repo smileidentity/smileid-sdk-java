@@ -51,7 +51,8 @@ public final class SmileLinksResource {
 
   /**
    * PUT /v3/smile_links/{refId} — changes a link's id types and/or disables or re-enables it, and
-   * returns the updated link. Never retried.
+   * returns the updated link. Retried like other retryable operations, because a repeated update is
+   * safe.
    */
   public SmileLinkResource update(String refId, SmileLinkUpdateParams params) {
     return update(refId, params, RequestOptions.none());

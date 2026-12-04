@@ -522,6 +522,123 @@ class TokenLifecycleTest {
     assertFalse(MultipartParser.has(jobParts, "liveness_images"));
   }
 
+  // Each document verification method, called with the enrolled-image grant, a selfie, the
+  // given liveness images and the given user ID.
+  private static Stream<Arguments> enrolledDocumentOperations(
+      List<BinaryInput> liveness, String userId) {
+    return Stream.of(
+        operation(
+            "document_verification",
+            "/v3/document_verification",
+            c ->
+                c.documents()
+                    .verifyWithEnrolledImage(
+                        DocumentVerificationParams.builder()
+                            .selfieImage(image())
+                            .livenessImages(liveness)
+                            .document(image())
+                            .country("NG")
+                            .userDetails(user())
+                            .consent(consent())
+                            .userId(userId)
+                            .build())),
+        operation(
+            "enhanced_document_verification",
+            "/v3/enhanced_document_verification",
+            c ->
+                c.documents()
+                    .verifyEnhancedWithEnrolledImage(
+                        EnhancedDocumentVerificationParams.builder()
+                            .selfieImage(image())
+                            .livenessImages(liveness)
+                            .document(image())
+                            .country("NG")
+                            .idType("PASSPORT")
+                            .userDetails(user())
+                            .consent(consent())
+                            .userId(userId)
+                            .build())),
+        operation(
+            "residency_document_verification",
+            "/v3/residency_document_verification",
+            c ->
+                c.documents()
+                    .verifyResidencyWithEnrolledImage(
+                        ResidencyDocumentVerificationParams.builder()
+                            .selfieImage(image())
+                            .livenessImages(liveness)
+                            .document(image())
+                            .visa(image())
+                            .country("ZA")
+                            .userDetails(user())
+                            .consent(consent())
+                            .userId(userId)
+                            .build())));
+  }
+
+  private static Stream<Arguments> enrolledDocumentsWithLiveness() {
+    return enrolledDocumentOperations(liveness(), "user-1");
+  }
+
+  private static Stream<Arguments> enrolledDocumentsWithoutLiveness() {
+    return enrolledDocumentOperations(null, "user-1");
+  }
+
+  private static Stream<Arguments> enrolledDocumentsWithoutUser() {
+    return Stream.concat(
+        enrolledDocumentOperations(null, null), enrolledDocumentOperations(null, ""));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("enrolledDocumentsWithLiveness")
+  void enrolledImageGrantIsBoundToTheDocumentToken(
+      String product, String path, Consumer<SmileID> call) throws Exception {
+    enqueueToken();
+    server.enqueue(TestSupport.json(202, ACCEPTED));
+
+    call.accept(smile);
+
+    assertEquals(
+        claims("user_id", "user-1", "product", product, "use_enrolled_image", "true"),
+        claims(server.takeRequest()));
+    RecordedRequest job = server.takeRequest();
+    assertEquals(path, job.getPath());
+    assertEquals("user-1", job.getHeader("User-ID"));
+    assertEquals("token-1", job.getHeader("SmileID-Token"));
+    assertNotNull(job.getHeader("SmileID-Partner-ID"));
+    List<TestPart> jobParts = MultipartParser.parse(job);
+    assertFalse(MultipartParser.has(jobParts, "use_enrolled_image"));
+    assertFalse(MultipartParser.has(jobParts, "selfie_image"));
+    assertEquals(liveness().size(), MultipartParser.byName(jobParts, "liveness_images").size());
+    for (String name : new String[] {"document", "country", "user_details", "consent"}) {
+      assertEquals(1, MultipartParser.byName(jobParts, name).size(), name);
+    }
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("enrolledDocumentsWithoutLiveness")
+  void enrolledDocumentMayOmitLivenessImages(String product, String path, Consumer<SmileID> call)
+      throws Exception {
+    enqueueToken();
+    server.enqueue(TestSupport.json(202, ACCEPTED));
+
+    call.accept(smile);
+
+    server.takeRequest();
+    List<TestPart> jobParts = MultipartParser.parse(server.takeRequest());
+    assertFalse(MultipartParser.has(jobParts, "selfie_image"));
+    assertFalse(MultipartParser.has(jobParts, "liveness_images"));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("enrolledDocumentsWithoutUser")
+  void enrolledDocumentRequiresAUser(String product, String path, Consumer<SmileID> call) {
+    ValidationException e = assertThrows(ValidationException.class, () -> call.accept(smile));
+
+    assertEquals("user_id is required when use_enrolled_image is true", e.getMessage());
+    assertEquals(0, server.getRequestCount());
+  }
+
   @Test
   void grantDoesNotReachLaterRequests() throws Exception {
     enqueueToken();

@@ -51,6 +51,6 @@ class RetryPolicyUnitTest {
   void unparseableHeaderFallsBackToBackoff() {
     assertNull(RetryPolicy.parseRetryAfterMillis("soon"));
     long delay = RetryPolicy.delayMillis(0, "soon");
-    assertTrue(delay >= 250L && delay < 400L, "expected first backoff window, got " + delay);
+    assertTrue(delay >= 500L && delay < 600L, "expected first backoff window, got " + delay);
   }
 }

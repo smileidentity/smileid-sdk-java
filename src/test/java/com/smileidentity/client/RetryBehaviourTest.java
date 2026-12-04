@@ -110,10 +110,10 @@ class RetryBehaviourTest {
 
     assertEquals(2, sleeper.delays.size());
     assertTrue(
-        sleeper.delays.get(0) >= 250 && sleeper.delays.get(0) < 400,
+        sleeper.delays.get(0) >= 500 && sleeper.delays.get(0) < 600,
         "attempt 0: " + sleeper.delays);
     assertTrue(
-        sleeper.delays.get(1) >= 500 && sleeper.delays.get(1) < 700,
+        sleeper.delays.get(1) >= 1000 && sleeper.delays.get(1) < 1100,
         "attempt 1: " + sleeper.delays);
   }
 

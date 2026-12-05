@@ -293,7 +293,7 @@ AcceptedResponse accepted = smile.phone().verify(PhoneVerificationParams.builder
 
 ### Smile Links
 
-`smileLinks()` creates and manages links you hand to end users. `get` and `list` are retried like other lookups. `create` and `update` are never retried.
+`smileLinks()` creates and manages links you hand to end users. `get`, `list` and `update` are retried like other retryable operations; a repeated update sends nothing and bills nothing. `create` is never retried.
 
 ```java
 import com.smileidentity.generated.models.SmileLinkCreateParams;
@@ -348,6 +348,21 @@ AcceptedResponse accepted = smile.documents().verifyResidency(
         .document(BinaryInput.of(new File("passport.jpg")))
         .visa(BinaryInput.of(new File("visa.jpg")))
         .country("ZA")                             // idType defaults to PASSPORT
+        .userDetails(user)
+        .consent(consent)
+        .build());
+```
+
+#### Compare a document with the enrolled selfie
+
+To compare the document with a user's enrolled selfie instead of a fresh capture, call `verifyWithEnrolledImage`, `verifyEnhancedWithEnrolledImage` or `verifyResidencyWithEnrolledImage` on `smile.documents()` with the enrolled `userId` set on the params. Without a `userId`, `ValidationException` is thrown before anything is sent. The SDK does not send `selfieImage`, because the API ignores it. `livenessImages` may be omitted, or sent to be checked against the enrolled selfie. If the user has no enrolled selfie, the job ends with status `error`.
+
+```java
+AcceptedResponse accepted = smile.documents().verifyWithEnrolledImage(
+    DocumentVerificationParams.builder()
+        .userId("user-42")
+        .document(BinaryInput.of(new File("document.jpg")))
+        .country("NG")
         .userDetails(user)
         .consent(consent)
         .build());
@@ -540,7 +555,7 @@ try {
 }
 ```
 
-Retries: idempotent operations (status and services reads, plus the internal token fetch) are retried automatically on connection errors and HTTP 408, 429 and 5xx, with exponential backoff and support for `Retry-After`. Job-creating POSTs are never retried automatically — a connection failure surfaces as `ConnectionException` and the caller decides.
+Retries: idempotent operations (status, services and Smile Link reads, Smile Link updates, plus the internal token fetch) are retried automatically on connection errors and HTTP 408, 429 and 5xx, with exponential backoff and support for `Retry-After`. Job-creating POSTs are never retried automatically — a connection failure surfaces as `ConnectionException` and the caller decides.
 
 ## Telemetry
 

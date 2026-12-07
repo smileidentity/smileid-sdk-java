@@ -15,7 +15,8 @@ import java.util.List;
 
 /**
  * Thin operation functions for the /v3/smile_links endpoints. The token has no product claim. The
- * two GETs are retryable; create and update are not.
+ * two GETs and the update are retryable; create is not. An update sends no emails or webhooks and
+ * bills nothing, so a repeat is safe.
  */
 public final class SmileLinkOperations {
 
@@ -75,6 +76,7 @@ public final class SmileLinkOperations {
             .method("PUT")
             .path("/v3/smile_links/" + OperationSupport.encodePathSegment(refId))
             .authenticated(true)
+            .idempotent(true)
             .multipart(parts)
             .options(options)
             .build();

@@ -14,7 +14,7 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 final class RetryPolicy {
 
-  private static final long BASE_MILLIS = 250L;
+  private static final long BASE_MILLIS = 500L;
   private static final long MAX_BACKOFF_MILLIS = 10_000L;
   private static final long MAX_RETRY_AFTER_MILLIS = 60_000L;
 

@@ -94,8 +94,8 @@ public final class Transport {
   }
 
   /**
-   * Executes a request; {@code useEnrolledImage} grants the job's token a captureless Biometric KYC
-   * and is never sent in the job body.
+   * Executes a request; {@code useEnrolledImage} grants the job's token a Biometric KYC or document
+   * verification against the user's enrolled selfie and is never sent in the job body.
    */
   <T> T execute(ApiRequest req, Class<T> responseType, boolean useEnrolledImage) {
     byte[] bodyBytes = null;

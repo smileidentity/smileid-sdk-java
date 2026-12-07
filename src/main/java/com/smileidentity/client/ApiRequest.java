@@ -51,6 +51,36 @@ public final class ApiRequest {
     this.options = b.options == null ? RequestOptions.none() : b.options;
   }
 
+  private ApiRequest(ApiRequest src, String droppedPart) {
+    this.method = src.method;
+    this.path = src.path;
+    this.query = src.query;
+    this.headers = src.headers;
+    this.authenticated = src.authenticated;
+    this.partnerIdHeader = src.partnerIdHeader;
+    this.userIdHeader = src.userIdHeader;
+    this.bodyKind = src.bodyKind;
+    List<Part> kept = new ArrayList<>();
+    for (Part part : src.parts) {
+      if (!part.getName().equals(droppedPart)) {
+        kept.add(part);
+      }
+    }
+    this.parts = Collections.unmodifiableList(kept);
+    this.jsonBody = src.jsonBody;
+    this.idempotent = src.idempotent;
+    this.notFoundReturnsBody = src.notFoundReturnsBody;
+    this.jobIdFromHeader = src.jobIdFromHeader;
+    this.headerFields = src.headerFields;
+    this.headerOnlyFields = src.headerOnlyFields;
+    this.options = src.options;
+  }
+
+  /** A copy of this request without the multipart parts named {@code name}. */
+  ApiRequest withoutPart(String name) {
+    return new ApiRequest(this, name);
+  }
+
   public static Builder builder() {
     return new Builder();
   }

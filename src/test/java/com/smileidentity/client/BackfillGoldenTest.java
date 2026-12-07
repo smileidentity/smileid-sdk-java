@@ -670,17 +670,22 @@ class BackfillGoldenTest {
   }
 
   @Test
-  void updateSmileLinkIsNeverRetried() {
+  void updateSmileLinkIsRetriedOn503() throws Exception {
+    smile.transport().setSleeper(millis -> {});
     enqueueToken();
     server.enqueue(TestSupport.json(503, "{\"status\":\"Service Unavailable\"}"));
+    server.enqueue(TestSupport.json(200, LINK_JSON + "}"));
 
-    assertThrows(
-        RuntimeException.class,
-        () ->
-            smile
-                .smileLinks()
-                .update(REF_ID, SmileLinkUpdateParams.builder().isDisabled(true).build()));
-    assertEquals(2, server.getRequestCount());
+    SmileLinkResource link =
+        smile.smileLinks().update(REF_ID, SmileLinkUpdateParams.builder().isDisabled(true).build());
+
+    assertResource(link);
+    assertEquals(3, server.getRequestCount());
+    server.takeRequest();
+    RecordedRequest first = server.takeRequest();
+    RecordedRequest retry = server.takeRequest();
+    assertEquals("PUT", retry.getMethod());
+    assertEquals(first.getBody().readUtf8(), retry.getBody().readUtf8());
   }
 
   @Test

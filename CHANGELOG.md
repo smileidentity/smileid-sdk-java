@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [13.5.0] - 2026-12-08
+
 ### Added
 
 * `documents().verifyWithEnrolledImage(params)`, `documents().verifyEnhancedWithEnrolledImage(params)` and `documents().verifyResidencyWithEnrolledImage(params)`, each also with a `RequestOptions` overload, matching API spec v3.1254.0. The document is compared against the user's enrolled selfie: the `use_enrolled_image` grant and the `userId` go on the job's token request, `selfieImage` is not sent, and `livenessImages` may be omitted or sent to be checked against the enrolled selfie. `userId` is required, as for `biometricKyc().verifyWithEnrolledImage`.
@@ -105,7 +107,8 @@ First public release.
 - A typed error hierarchy under `com.smileidentity.errors`, one class per
   HTTP status plus connection and timeout failures.
 
-[Unreleased]: https://github.com/smileidentity/smileid-sdk-java/compare/v13.4.0...HEAD
+[Unreleased]: https://github.com/smileidentity/smileid-sdk-java/compare/v13.5.0...HEAD
+[13.5.0]: https://github.com/smileidentity/smileid-sdk-java/compare/v13.4.0...v13.5.0
 [13.4.0]: https://github.com/smileidentity/smileid-sdk-java/compare/v13.3.0...v13.4.0
 [13.3.0]: https://github.com/smileidentity/smileid-sdk-java/compare/v13.2.0...v13.3.0
 [13.2.0]: https://github.com/smileidentity/smileid-sdk-java/compare/v13.1.0...v13.2.0

@@ -36,6 +36,7 @@ public final class BiometricOperations {
     OperationSupport.addText(parts, "country", params.getCountry());
     OperationSupport.addText(parts, "id_type", params.getIdType());
     OperationSupport.addText(parts, "id_number", params.getIdNumber());
+    OperationSupport.addText(parts, "user_id", params.getUserId());
     OperationSupport.addUserDetailsAndConsent(parts, params.getUserDetails(), params.getConsent());
     OperationSupport.addText(
         parts,
@@ -49,8 +50,6 @@ public final class BiometricOperations {
         .method("POST")
         .path("/v3/biometric_kyc")
         .authenticated(true)
-        .partnerIdHeader(true)
-        .userIdHeader(params.getUserId())
         .multipart(parts)
         .options(options)
         .build();
@@ -62,8 +61,9 @@ public final class BiometricOperations {
     OperationSupport.addBinary(
         parts, "selfie_image", params.getSelfieImage(), "selfie.jpg", OperationSupport.IMAGE_JPEG);
     OperationSupport.addLivenessImages(parts, params.getLivenessImages());
+    // user_id is a body field. allow_new_enroll is a token grant, never part of the body.
+    OperationSupport.addText(parts, "user_id", params.getUserId());
     OperationSupport.addUserDetailsAndConsent(parts, params.getUserDetails(), params.getConsent());
-    OperationSupport.addBoolean(parts, "allow_new_enroll", params.getAllowNewEnroll());
     OperationSupport.addText(
         parts,
         "callback_url",
@@ -77,7 +77,7 @@ public final class BiometricOperations {
             .method("POST")
             .path("/v3/registration")
             .authenticated(true)
-            .userIdHeader(params.getUserId())
+            .allowNewEnroll(Boolean.TRUE.equals(params.getAllowNewEnroll()))
             .multipart(parts)
             .options(options)
             .build();
@@ -129,8 +129,7 @@ public final class BiometricOperations {
     }
     OperationSupport.addUserDetailsAndConsent(parts, params.getUserDetails(), params.getConsent());
     OperationSupport.addLivenessImages(parts, params.getLivenessImages());
-    OperationSupport.addBoolean(parts, "allow_new_enroll", params.getAllowNewEnroll());
-    // Routing note (§6.7): user_id is an optional body field.
+    // Routing note (§6.7): user_id is an optional body field. allow_new_enroll is a token grant.
     OperationSupport.addText(parts, "user_id", params.getUserId());
     OperationSupport.addText(
         parts,
@@ -145,6 +144,7 @@ public final class BiometricOperations {
             .method("POST")
             .path("/v3/compare")
             .authenticated(true)
+            .allowNewEnroll(Boolean.TRUE.equals(params.getAllowNewEnroll()))
             .multipart(parts)
             .options(options)
             .build();

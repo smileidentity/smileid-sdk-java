@@ -10,10 +10,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 * `documents().verifyWithEnrolledImage(params)`, `documents().verifyEnhancedWithEnrolledImage(params)` and `documents().verifyResidencyWithEnrolledImage(params)`, each also with a `RequestOptions` overload, matching API spec v3.1254.0. The document is compared against the user's enrolled selfie: the `use_enrolled_image` grant and the `userId` go on the job's token request, `selfieImage` is not sent, and `livenessImages` may be omitted or sent to be checked against the enrolled selfie. `userId` is required, as for `biometricKyc().verifyWithEnrolledImage`.
+* `JobStatus.getCreatedAt()`, from the `created_at` field that `GET /v3/status/{job_id}` always returns: when the API generated the status response.
+* `services().idStatus(country, idType, sandboxStatus, options)` takes an optional `sandbox_status` query parameter, for sandbox only. It fakes the provider's state: `online` (the default), `interruption`, `offline` or `no_data` (a 400 no-data error). Production ignores it but still rejects a value not on that list. Null sends nothing.
 * `DocumentOperations.documentVerificationRequest`, `enhancedDocumentVerificationRequest` and `residencyDocumentVerificationRequest` build each request without sending it, as `BiometricOperations.biometricKycRequest` does.
 
 ### Changed
 
+* `userId` is sent in the request body instead of the legacy `User-ID` header on `enhancedKyc().verify`, `enhancedKyc().verifySync`, the `documents()` verify methods, `biometricKyc()` verify methods and `biometric().enroll`. `aml()` already sent it in the body. The token still carries the same `user_id`. Method signatures are unchanged.
+* `documents()` verify methods and `biometricKyc()` verify methods no longer send the `SmileID-Partner-ID` header. The API ignored it there, because the token names the partner. The token request still sends it.
+* `allowNewEnroll(true)` on `biometric().enroll` and `biometric().compare` now takes effect: a passing job replaces the enrolled user's selfie. Until now the SDK sent it in the job body, where the API discards it, so check any call that passes it before you upgrade. It is a token grant, so the SDK now sends it on the `POST /v3/token` request, as it does `use_enrolled_image`. It needs `userId`, which the SDK binds into the same token, and throws `ValidationException` before any request without one. `ApiRequest.Builder.allowNewEnroll(boolean)` carries the grant; a token request with both this and `use_enrolled_image` throws `ValidationException` too.
 * `smileLinks().update(...)` (`PUT /v3/smile_links/{refId}`) is now retried on a connection error or a retryable status, like other retryable operations, matching the Python and PHP SDKs. The update sends no emails or webhooks and bills nothing, so a repeat is safe.
 * The retry backoff base is now 500 ms instead of 250 ms, the base the other SDKs use. The delay before retry `n` (counting from 0) is 500 ms × 2ⁿ plus up to 100 ms of jitter, capped at 10 seconds. A `Retry-After` header still takes precedence.
 

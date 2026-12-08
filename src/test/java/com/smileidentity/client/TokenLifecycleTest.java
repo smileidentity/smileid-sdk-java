@@ -603,10 +603,11 @@ class TokenLifecycleTest {
         claims(server.takeRequest()));
     RecordedRequest job = server.takeRequest();
     assertEquals(path, job.getPath());
-    assertEquals("user-1", job.getHeader("User-ID"));
+    assertNull(job.getHeader("User-ID"));
     assertEquals("token-1", job.getHeader("SmileID-Token"));
-    assertNotNull(job.getHeader("SmileID-Partner-ID"));
+    assertNull(job.getHeader("SmileID-Partner-ID"));
     List<TestPart> jobParts = MultipartParser.parse(job);
+    assertEquals("user-1", MultipartParser.single(jobParts, "user_id").body);
     assertFalse(MultipartParser.has(jobParts, "use_enrolled_image"));
     assertFalse(MultipartParser.has(jobParts, "selfie_image"));
     assertEquals(liveness().size(), MultipartParser.byName(jobParts, "liveness_images").size());
@@ -669,6 +670,143 @@ class TokenLifecycleTest {
             () -> smile.transport().execute(request, AcceptedResponse.class, true));
 
     assertEquals("user_id is required when use_enrolled_image is true", e.getMessage());
+    assertEquals(0, server.getRequestCount());
+  }
+
+  private static EnrollParams.Builder enrollParams() {
+    return EnrollParams.builder()
+        .selfieImage(image())
+        .livenessImages(liveness())
+        .userDetails(user())
+        .consent(consent());
+  }
+
+  private static CompareParams.Builder compareParams() {
+    return CompareParams.builder()
+        .selfieImage(image())
+        .comparisonImage(image())
+        .userDetails(user())
+        .consent(consent());
+  }
+
+  @Test
+  void allowNewEnrollOnEnrollIsBoundToTheTokenNotTheJob() throws Exception {
+    enqueueToken();
+    server.enqueue(TestSupport.json(202, ACCEPTED));
+
+    smile.biometric().enroll(enrollParams().userId("user-1").allowNewEnroll(true).build());
+
+    assertEquals(
+        claims(
+            "user_id",
+            "user-1",
+            "product",
+            "smart_selfie_registration",
+            "allow_new_enroll",
+            "true"),
+        claims(server.takeRequest()));
+    RecordedRequest job = server.takeRequest();
+    assertNull(job.getHeader("User-ID"));
+    List<TestPart> jobParts = MultipartParser.parse(job);
+    assertEquals("user-1", MultipartParser.single(jobParts, "user_id").body);
+    assertFalse(MultipartParser.has(jobParts, "allow_new_enroll"));
+  }
+
+  @Test
+  void allowNewEnrollOnCompareIsBoundToTheTokenNotTheJob() throws Exception {
+    enqueueToken();
+    server.enqueue(TestSupport.json(202, ACCEPTED));
+
+    smile.biometric().compare(compareParams().userId("user-1").allowNewEnroll(true).build());
+
+    assertEquals(
+        claims("user_id", "user-1", "product", "smart_selfie_compare", "allow_new_enroll", "true"),
+        claims(server.takeRequest()));
+    List<TestPart> jobParts = MultipartParser.parse(server.takeRequest());
+    assertEquals("user-1", MultipartParser.single(jobParts, "user_id").body);
+    assertFalse(MultipartParser.has(jobParts, "allow_new_enroll"));
+  }
+
+  @Test
+  void allowNewEnrollFalseOrUnsetAddsNoGrantAndNeedsNoUser() throws Exception {
+    enqueueToken();
+    server.enqueue(TestSupport.json(202, ACCEPTED));
+    enqueueToken();
+    server.enqueue(TestSupport.json(202, ACCEPTED));
+
+    smile.biometric().enroll(enrollParams().allowNewEnroll(false).build());
+    smile.biometric().compare(compareParams().build());
+
+    assertEquals(claims("product", "smart_selfie_registration"), claims(server.takeRequest()));
+    assertFalse(MultipartParser.has(MultipartParser.parse(server.takeRequest()), "user_id"));
+    assertEquals(claims("product", "smart_selfie_compare"), claims(server.takeRequest()));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"", "  "})
+  void allowNewEnrollRequiresAUser(String userId) {
+    ValidationException enroll =
+        assertThrows(
+            ValidationException.class,
+            () ->
+                smile
+                    .biometric()
+                    .enroll(enrollParams().userId(userId).allowNewEnroll(true).build()));
+    ValidationException compare =
+        assertThrows(
+            ValidationException.class,
+            () ->
+                smile
+                    .biometric()
+                    .compare(compareParams().userId(userId).allowNewEnroll(true).build()));
+    ValidationException missing =
+        assertThrows(
+            ValidationException.class,
+            () -> smile.biometric().enroll(enrollParams().allowNewEnroll(true).build()));
+
+    assertEquals("user_id is required when allow_new_enroll is true", enroll.getMessage());
+    assertEquals("user_id is required when allow_new_enroll is true", compare.getMessage());
+    assertEquals("user_id is required when allow_new_enroll is true", missing.getMessage());
+    assertEquals(0, server.getRequestCount());
+  }
+
+  private static ApiRequest registrationWithGrant(String userId) {
+    List<Part> parts = new ArrayList<>();
+    parts.add(Part.text("country", "NG"));
+    if (userId != null) {
+      parts.add(Part.text("user_id", userId));
+    }
+    return ApiRequest.builder()
+        .method("POST")
+        .path("/v3/registration")
+        .authenticated(true)
+        .allowNewEnroll(true)
+        .multipart(parts)
+        .build();
+  }
+
+  @Test
+  void transportRefusesAllowNewEnrollWithoutAUser() {
+    ValidationException e =
+        assertThrows(
+            ValidationException.class,
+            () -> smile.transport().execute(registrationWithGrant(null), AcceptedResponse.class));
+
+    assertEquals("user_id is required when allow_new_enroll is true", e.getMessage());
+    assertEquals(0, server.getRequestCount());
+  }
+
+  @Test
+  void transportRefusesBothGrantsAtOnce() {
+    ValidationException e =
+        assertThrows(
+            ValidationException.class,
+            () ->
+                smile
+                    .transport()
+                    .execute(registrationWithGrant("user-1"), AcceptedResponse.class, true));
+
+    assertEquals("use_enrolled_image and allow_new_enroll cannot both be true", e.getMessage());
     assertEquals(0, server.getRequestCount());
   }
 

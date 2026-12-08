@@ -54,6 +54,7 @@ public final class KycOperations {
     OperationSupport.addText(parts, "country", params.getCountry());
     OperationSupport.addText(parts, "id_type", params.getIdType());
     OperationSupport.addText(parts, "id_number", params.getIdNumber());
+    OperationSupport.addText(parts, "user_id", params.getUserId());
     OperationSupport.addUserDetailsAndConsent(parts, params.getUserDetails(), params.getConsent());
     OperationSupport.addText(parts, "callback_url", callbackUrl);
     OperationSupport.addText(parts, "bank_code", params.getBankCode());
@@ -64,7 +65,6 @@ public final class KycOperations {
         .method("POST")
         .path(path)
         .authenticated(true)
-        .userIdHeader(params.getUserId())
         .multipart(parts)
         .options(options);
   }

@@ -68,6 +68,17 @@ public final class ServicesResource {
   }
 
   /**
+   * As {@link #idStatus(String, String, RequestOptions)}, with {@code sandboxStatus} to fake the
+   * provider's state. It is sandbox only: one of {@code online} (the default), {@code
+   * interruption}, {@code offline} or {@code no_data} (a 400 no-data error). Production ignores it
+   * but still rejects a value not on that list. Null sends nothing.
+   */
+  public IdStatusResponse idStatus(
+      String country, String idType, String sandboxStatus, RequestOptions options) {
+    return ServicesOperations.idStatus(transport, country, idType, sandboxStatus, options);
+  }
+
+  /**
    * POST /v3/services/id_number_rate_limit_reset (token required, no product). Clears the rate
    * limit block on one ID number. It succeeds whether or not the number was blocked. Multipart,
    * never auto-retried.

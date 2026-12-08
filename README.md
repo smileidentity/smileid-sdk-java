@@ -407,6 +407,8 @@ AcceptedResponse accepted = smile.biometric().enroll(EnrollParams.builder()
     .build());
 ```
 
+To let a passing job replace the selfie of a user who is already enrolled, set `allowNewEnroll(true)` and pass that user's `userId`. `biometric().compare` takes the same option. The SDK sends it on the token request, the only place the API accepts it. Without a `userId`, or if both this and the enrolled-image grant would apply, `ValidationException` is thrown before anything is sent.
+
 ### Biometric authentication
 
 `userId` is required and must match an enrolled user. Selfie and liveness images are required.
@@ -448,6 +450,7 @@ status.isComplete();    // reached a decision
 status.isProcessing();  // still running
 status.isNotFound();    // a 404 returns this status instead of raising
 status.getStatus();     // "processing", or the decision: "clear", "block", "attention", "error"
+status.getCreatedAt();  // when the API generated this response, e.g. "2026-07-07T12:34:56.000Z"
 ```
 
 While a job runs, `status` is `processing`. When it finishes, `status` carries the decision itself and `message` is a plain sentence such as `Job completed`. There is no literal `complete` status — read the decision from `status`, not from `message`. `isComplete()` is true for any status other than `processing` and `not_found`.
@@ -515,6 +518,10 @@ smile.services().supportedDocuments(SupportedDocumentsParams.builder()
 
 // Token required:
 smile.services().idStatus("NG", "NIN");
+
+// Sandbox only: fake the provider's state to test how your flow handles it.
+// One of online (the default), interruption, offline or no_data (a 400 error).
+smile.services().idStatus("NG", "NIN", "offline", RequestOptions.none());
 
 // Clear the rate limit block on one ID number (token without a product):
 RateLimitResetResponse reset = smile.services().resetIdNumberRateLimit(

@@ -28,6 +28,9 @@ public final class JobStatus {
   @JsonProperty("message")
   private String message;
 
+  @JsonProperty("created_at")
+  private String createdAt;
+
   /**
    * True once the job has reached a decision — any status that is neither "processing" nor
    * "not_found". Read {@link #getStatus()} for the decision itself.
@@ -58,5 +61,10 @@ public final class JobStatus {
 
   public String getMessage() {
     return message;
+  }
+
+  /** When the API generated this status response, as an ISO 8601 string. */
+  public String getCreatedAt() {
+    return createdAt;
   }
 }

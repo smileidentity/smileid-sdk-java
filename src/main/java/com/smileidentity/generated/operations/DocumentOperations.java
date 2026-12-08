@@ -38,6 +38,7 @@ public final class DocumentOperations {
         parts, "document_back", params.getDocumentBack(), "document_back.jpg");
     OperationSupport.addText(parts, "country", params.getCountry());
     OperationSupport.addText(parts, "id_type", params.getIdType());
+    OperationSupport.addText(parts, "user_id", params.getUserId());
     OperationSupport.addUserDetailsAndConsent(parts, params.getUserDetails(), params.getConsent());
     OperationSupport.addText(
         parts,
@@ -50,8 +51,6 @@ public final class DocumentOperations {
         .method("POST")
         .path("/v3/document_verification")
         .authenticated(true)
-        .partnerIdHeader(true)
-        .userIdHeader(params.getUserId())
         .multipart(parts)
         .options(options)
         .build();
@@ -75,6 +74,7 @@ public final class DocumentOperations {
         parts, "document_back", params.getDocumentBack(), "document_back.jpg");
     OperationSupport.addText(parts, "country", params.getCountry());
     OperationSupport.addText(parts, "id_type", params.getIdType());
+    OperationSupport.addText(parts, "user_id", params.getUserId());
     OperationSupport.addUserDetailsAndConsent(parts, params.getUserDetails(), params.getConsent());
     OperationSupport.addText(
         parts,
@@ -87,8 +87,6 @@ public final class DocumentOperations {
         .method("POST")
         .path("/v3/enhanced_document_verification")
         .authenticated(true)
-        .partnerIdHeader(true)
-        .userIdHeader(params.getUserId())
         .multipart(parts)
         .options(options)
         .build();
@@ -113,6 +111,7 @@ public final class DocumentOperations {
     OperationSupport.addDocumentBinary(parts, "visa", params.getVisa(), "visa.jpg");
     OperationSupport.addText(parts, "country", params.getCountry());
     OperationSupport.addText(parts, "id_type", params.getIdType());
+    OperationSupport.addText(parts, "user_id", params.getUserId());
     OperationSupport.addUserDetailsAndConsent(parts, params.getUserDetails(), params.getConsent());
     OperationSupport.addText(
         parts,
@@ -125,8 +124,6 @@ public final class DocumentOperations {
         .method("POST")
         .path("/v3/residency_document_verification")
         .authenticated(true)
-        .partnerIdHeader(true)
-        .userIdHeader(params.getUserId())
         .multipart(parts)
         .options(options)
         .build();

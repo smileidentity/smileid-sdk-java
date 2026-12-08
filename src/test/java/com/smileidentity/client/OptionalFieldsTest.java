@@ -160,7 +160,7 @@ class OptionalFieldsTest {
 
     List<TestPart> parts = operationParts("/v3/registration");
     assertSharedOptionalParts(parts);
-    assertEquals("false", MultipartParser.single(parts, "allow_new_enroll").body);
+    assertFalse(MultipartParser.has(parts, "allow_new_enroll"), "a token grant, not a body field");
     assertEquals("2", MultipartParser.single(parts, "sandbox_result").body);
   }
 
@@ -213,7 +213,7 @@ class OptionalFieldsTest {
     assertSharedOptionalParts(parts);
     assertFalse(MultipartParser.has(parts, "comparison_image_type"));
     assertEquals(3, MultipartParser.byName(parts, "liveness_images").size());
-    assertEquals("true", MultipartParser.single(parts, "allow_new_enroll").body);
+    assertFalse(MultipartParser.has(parts, "allow_new_enroll"), "a token grant, not a body field");
     assertEquals("1", MultipartParser.single(parts, "sandbox_result").body);
   }
 

@@ -346,14 +346,21 @@ public final class Transport {
 
   /**
    * POST /v3/token with lowercase headers (spec §2.3/§6.0), minting a token bound to this one
-   * request's user, product and grant. The body carries only the claims that are set. Retryable and
-   * subject to the job's request options.
+   * request's user, product and grant (use_enrolled_image or allow_new_enroll). The body carries
+   * only the claims that are set. Retryable and subject to the job's request options.
    */
   private String mintToken(ApiRequest req, boolean useEnrolledImage) {
+    boolean allowNewEnroll = req.isAllowNewEnroll();
+    if (useEnrolledImage && allowNewEnroll) {
+      throw new ValidationException("use_enrolled_image and allow_new_enroll cannot both be true");
+    }
     String product = OperationProducts.forPath(pathTemplate(req.getPath()));
-    String userId = product == null ? null : jobUserId(req);
+    String userId = product == null && !allowNewEnroll ? null : jobUserId(req);
     if (useEnrolledImage && userId == null) {
       throw new ValidationException("user_id is required when use_enrolled_image is true");
+    }
+    if (allowNewEnroll && userId == null) {
+      throw new ValidationException("user_id is required when allow_new_enroll is true");
     }
     List<Part> claims = new ArrayList<>();
     if (userId != null) {
@@ -364,6 +371,9 @@ public final class Transport {
     }
     if (useEnrolledImage) {
       claims.add(Part.text("use_enrolled_image", "true"));
+    }
+    if (allowNewEnroll) {
+      claims.add(Part.text("allow_new_enroll", "true"));
     }
     ApiRequest.Builder tokenRequest =
         ApiRequest.builder()

@@ -78,7 +78,17 @@ public final class ServicesOperations {
 
   public static IdStatusResponse idStatus(
       Transport transport, String country, String idType, RequestOptions options) {
-    ApiRequest request =
+    return idStatus(transport, country, idType, null, options);
+  }
+
+  /** {@code sandboxStatus} is sandbox only; see {@code ServicesResource.idStatus}. */
+  public static IdStatusResponse idStatus(
+      Transport transport,
+      String country,
+      String idType,
+      String sandboxStatus,
+      RequestOptions options) {
+    ApiRequest.Builder builder =
         ApiRequest.builder()
             .method("GET")
             .path("/v3/services/id_status")
@@ -86,9 +96,11 @@ public final class ServicesOperations {
             .idempotent(true)
             .query("country", country)
             .query("id_type", idType)
-            .options(options)
-            .build();
-    return transport.execute(request, IdStatusResponse.class);
+            .options(options);
+    if (sandboxStatus != null) {
+      builder.query("sandbox_status", sandboxStatus);
+    }
+    return transport.execute(builder.build(), IdStatusResponse.class);
   }
 
   /** POST /v3/services/id_number_rate_limit_reset. Multipart, never retried. */

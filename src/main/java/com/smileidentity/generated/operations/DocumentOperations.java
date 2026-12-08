@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * Thin operation functions for POST /v3/document_verification and POST
  * /v3/enhanced_document_verification (spec §6.2, §6.3), and POST
- * /v3/residency_document_verification. All require the SmileID-Partner-ID header. Not retryable.
+ * /v3/residency_document_verification. Not retryable.
  */
 public final class DocumentOperations {
 
@@ -46,12 +46,11 @@ public final class DocumentOperations {
     OperationSupport.addPartnerParamsAndMetadata(
         parts, params.getPartnerParams(), params.getMetadata());
 
+    OperationSupport.addText(parts, "user_id", params.getUserId());
     return ApiRequest.builder()
         .method("POST")
         .path("/v3/document_verification")
         .authenticated(true)
-        .partnerIdHeader(true)
-        .userIdHeader(params.getUserId())
         .multipart(parts)
         .options(options)
         .build();
@@ -83,12 +82,11 @@ public final class DocumentOperations {
     OperationSupport.addPartnerParamsAndMetadata(
         parts, params.getPartnerParams(), params.getMetadata());
 
+    OperationSupport.addText(parts, "user_id", params.getUserId());
     return ApiRequest.builder()
         .method("POST")
         .path("/v3/enhanced_document_verification")
         .authenticated(true)
-        .partnerIdHeader(true)
-        .userIdHeader(params.getUserId())
         .multipart(parts)
         .options(options)
         .build();
@@ -121,12 +119,11 @@ public final class DocumentOperations {
     OperationSupport.addPartnerParamsAndMetadata(
         parts, params.getPartnerParams(), params.getMetadata());
 
+    OperationSupport.addText(parts, "user_id", params.getUserId());
     return ApiRequest.builder()
         .method("POST")
         .path("/v3/residency_document_verification")
         .authenticated(true)
-        .partnerIdHeader(true)
-        .userIdHeader(params.getUserId())
         .multipart(parts)
         .options(options)
         .build();

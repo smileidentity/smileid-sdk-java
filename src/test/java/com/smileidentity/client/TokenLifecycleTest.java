@@ -603,10 +603,11 @@ class TokenLifecycleTest {
         claims(server.takeRequest()));
     RecordedRequest job = server.takeRequest();
     assertEquals(path, job.getPath());
-    assertEquals("user-1", job.getHeader("User-ID"));
+    assertNull(job.getHeader("User-ID"));
     assertEquals("token-1", job.getHeader("SmileID-Token"));
-    assertNotNull(job.getHeader("SmileID-Partner-ID"));
+    assertNull(job.getHeader("SmileID-Partner-ID"));
     List<TestPart> jobParts = MultipartParser.parse(job);
+    assertEquals("user-1", MultipartParser.single(jobParts, "user_id").body);
     assertFalse(MultipartParser.has(jobParts, "use_enrolled_image"));
     assertFalse(MultipartParser.has(jobParts, "selfie_image"));
     assertEquals(liveness().size(), MultipartParser.byName(jobParts, "liveness_images").size());

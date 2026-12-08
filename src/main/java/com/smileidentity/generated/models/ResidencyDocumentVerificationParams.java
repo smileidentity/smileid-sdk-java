@@ -173,7 +173,7 @@ public final class ResidencyDocumentVerificationParams {
       return this;
     }
 
-    /** Sent as the User-ID header. */
+    /** Sent as the {@code user_id} body field, and as the token's user. */
     public Builder userId(String userId) {
       this.userId = userId;
       return this;

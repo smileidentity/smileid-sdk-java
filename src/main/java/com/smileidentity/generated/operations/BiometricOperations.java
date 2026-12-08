@@ -45,12 +45,11 @@ public final class BiometricOperations {
     OperationSupport.addPartnerParamsAndMetadata(
         parts, params.getPartnerParams(), params.getMetadata());
 
+    OperationSupport.addText(parts, "user_id", params.getUserId());
     return ApiRequest.builder()
         .method("POST")
         .path("/v3/biometric_kyc")
         .authenticated(true)
-        .partnerIdHeader(true)
-        .userIdHeader(params.getUserId())
         .multipart(parts)
         .options(options)
         .build();
@@ -72,12 +71,12 @@ public final class BiometricOperations {
     OperationSupport.addPartnerParamsAndMetadata(
         parts, params.getPartnerParams(), params.getMetadata());
 
+    OperationSupport.addText(parts, "user_id", params.getUserId());
     ApiRequest request =
         ApiRequest.builder()
             .method("POST")
             .path("/v3/registration")
             .authenticated(true)
-            .userIdHeader(params.getUserId())
             .multipart(parts)
             .options(options)
             .build();
@@ -87,7 +86,7 @@ public final class BiometricOperations {
   public static AcceptedResponse authentication(
       Transport transport, AuthenticationParams params, RequestOptions options) {
     List<Part> parts = new ArrayList<>();
-    // Routing note (§6.6): user_id goes in the body, not the User-ID header.
+    // Routing note (§6.6): user_id goes in the body.
     OperationSupport.addText(parts, "user_id", params.getUserId());
     OperationSupport.addBinary(
         parts, "selfie_image", params.getSelfieImage(), "selfie.jpg", OperationSupport.IMAGE_JPEG);

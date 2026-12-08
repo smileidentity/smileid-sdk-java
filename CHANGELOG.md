@@ -12,8 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * `documents().verifyWithEnrolledImage(params)`, `documents().verifyEnhancedWithEnrolledImage(params)` and `documents().verifyResidencyWithEnrolledImage(params)`, each also with a `RequestOptions` overload, matching API spec v3.1254.0. The document is compared against the user's enrolled selfie: the `use_enrolled_image` grant and the `userId` go on the job's token request, `selfieImage` is not sent, and `livenessImages` may be omitted or sent to be checked against the enrolled selfie. `userId` is required, as for `biometricKyc().verifyWithEnrolledImage`.
 * `DocumentOperations.documentVerificationRequest`, `enhancedDocumentVerificationRequest` and `residencyDocumentVerificationRequest` build each request without sending it, as `BiometricOperations.biometricKycRequest` does.
 
+* `EnhancedKycResult` now has typed getters for the rest of the spec's result: `getCreatedAt()`, `getCompletedAt()`, `getProduct()`, `getPartnerParams()`, `getIdFields()` (the new `EnhancedKycIdFields`, with `EnhancedKycAddress`), `getUserProvidedInfo()` (`EnhancedKycUserProvidedInfo`), `getConsent()` and `getAntifraud()`, matching API spec v3.1271.0. `product` and `partner_params` are no longer in `getAdditionalProperties()`; read them from the new getters.
+* `ResidencyDocumentVerificationParams.userId` is now sent as the `user_id` body field.
+
 ### Changed
 
+* The `userId` of Biometric KYC, registration, document, enhanced document, residency document and Enhanced KYC requests is now sent as the `user_id` body field instead of the `User-ID` header, and the `SmileID-Partner-ID` header is no longer sent on Biometric KYC and the document operations, because API spec v3.1271.0 no longer defines either header. The job's token still carries the same user and product.
 * `smileLinks().update(...)` (`PUT /v3/smile_links/{refId}`) is now retried on a connection error or a retryable status, like other retryable operations, matching the Python and PHP SDKs. The update sends no emails or webhooks and bills nothing, so a repeat is safe.
 * The retry backoff base is now 500 ms instead of 250 ms, the base the other SDKs use. The delay before retry `n` (counting from 0) is 500 ms × 2ⁿ plus up to 100 ms of jitter, capped at 10 seconds. A `Retry-After` header still takes precedence.
 

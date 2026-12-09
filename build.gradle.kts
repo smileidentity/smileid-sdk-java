@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "com.smileidentity"
-version = "13.5.0"
+version = "13.6.0"
 
 java {
     toolchain {

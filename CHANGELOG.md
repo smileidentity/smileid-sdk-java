@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [13.6.0] - 2026-12-09
+
 ### Added
 
 * `EnhancedKycResult` now has typed getters for the rest of the spec's result: `getCreatedAt()`, `getCompletedAt()`, `getProduct()`, `getPartnerParams()`, `getIdFields()` (the new `EnhancedKycIdFields`, with `EnhancedKycAddress`), `getUserProvidedInfo()` (`EnhancedKycUserProvidedInfo`), `getConsent()` and `getAntifraud()`, matching API spec v3.1271.0. `product` and `partner_params` are no longer in `getAdditionalProperties()`; read them from the new getters.
@@ -116,7 +118,8 @@ First public release.
 - A typed error hierarchy under `com.smileidentity.errors`, one class per
   HTTP status plus connection and timeout failures.
 
-[Unreleased]: https://github.com/smileidentity/smileid-sdk-java/compare/v13.5.0...HEAD
+[Unreleased]: https://github.com/smileidentity/smileid-sdk-java/compare/v13.6.0...HEAD
+[13.6.0]: https://github.com/smileidentity/smileid-sdk-java/compare/v13.5.0...v13.6.0
 [13.5.0]: https://github.com/smileidentity/smileid-sdk-java/compare/v13.4.0...v13.5.0
 [13.4.0]: https://github.com/smileidentity/smileid-sdk-java/compare/v13.3.0...v13.4.0
 [13.3.0]: https://github.com/smileidentity/smileid-sdk-java/compare/v13.2.0...v13.3.0

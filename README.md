@@ -136,7 +136,9 @@ result.getJobId();                 // "job_...", from the SmileID-Job-ID header
 result.getUserId();                // "user_...", from the User-ID header
 result.getStatus();                // "clear", "attention", "block" or "error"
 result.getReason();                // e.g. "medium_risk"; null when clear
-result.getAdditionalProperties();  // every other field of the payload
+result.getIdFields();              // what the ID authority returned; null on block and error
+result.getUserProvidedInfo();      // the details you submitted, echoed back
+result.getAdditionalProperties();  // any field the spec does not define
 result.getResponseSignature();     // the Response-Signature header
 result.getResponseTimestamp();     // the Response-Timestamp header
 ```

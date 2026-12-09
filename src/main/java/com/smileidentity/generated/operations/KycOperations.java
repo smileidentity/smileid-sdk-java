@@ -60,11 +60,11 @@ public final class KycOperations {
     OperationSupport.addText(parts, "operator", params.getOperator());
     OperationSupport.addPartnerParamsAndMetadata(
         parts, params.getPartnerParams(), params.getMetadata());
+    OperationSupport.addText(parts, "user_id", params.getUserId());
     return ApiRequest.builder()
         .method("POST")
         .path(path)
         .authenticated(true)
-        .userIdHeader(params.getUserId())
         .multipart(parts)
         .options(options);
   }

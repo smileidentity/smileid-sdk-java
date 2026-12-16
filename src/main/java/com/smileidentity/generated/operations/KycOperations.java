@@ -60,6 +60,7 @@ public final class KycOperations {
     OperationSupport.addText(parts, "operator", params.getOperator());
     OperationSupport.addPartnerParamsAndMetadata(
         parts, params.getPartnerParams(), params.getMetadata());
+    OperationSupport.addJson(parts, "device_details", params.getDeviceDetails());
     OperationSupport.addText(parts, "user_id", params.getUserId());
     return ApiRequest.builder()
         .method("POST")

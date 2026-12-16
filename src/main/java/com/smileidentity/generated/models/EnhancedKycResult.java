@@ -64,6 +64,9 @@ public final class EnhancedKycResult {
   @JsonProperty("antifraud")
   private Map<String, Object> antifraud;
 
+  @JsonProperty("device_signals")
+  private Map<String, Object> deviceSignals;
+
   private final Map<String, Object> additionalProperties = new LinkedHashMap<>();
 
   /**
@@ -161,6 +164,15 @@ public final class EnhancedKycResult {
    */
   public Map<String, Object> getAntifraud() {
     return antifraud == null ? null : Collections.unmodifiableMap(antifraud);
+  }
+
+  /**
+   * Device, fingerprint, location and network signals recorded with the request, keyed by wire
+   * name. {@code device_details} holds the IP address sent in the request and where it was. Null on
+   * an errored job.
+   */
+  public Map<String, Object> getDeviceSignals() {
+    return deviceSignals == null ? null : Collections.unmodifiableMap(deviceSignals);
   }
 
   /** Every other field of the payload, keyed by its wire name. Never null; read-only. */

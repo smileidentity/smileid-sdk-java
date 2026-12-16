@@ -45,6 +45,7 @@ public final class DocumentOperations {
         OperationSupport.effectiveCallbackUrl(transport, params.getCallbackUrl(), options));
     OperationSupport.addPartnerParamsAndMetadata(
         parts, params.getPartnerParams(), params.getMetadata());
+    OperationSupport.addJson(parts, "device_details", params.getDeviceDetails());
 
     OperationSupport.addText(parts, "user_id", params.getUserId());
     return ApiRequest.builder()
@@ -81,6 +82,7 @@ public final class DocumentOperations {
         OperationSupport.effectiveCallbackUrl(transport, params.getCallbackUrl(), options));
     OperationSupport.addPartnerParamsAndMetadata(
         parts, params.getPartnerParams(), params.getMetadata());
+    OperationSupport.addJson(parts, "device_details", params.getDeviceDetails());
 
     OperationSupport.addText(parts, "user_id", params.getUserId());
     return ApiRequest.builder()
@@ -118,6 +120,7 @@ public final class DocumentOperations {
         OperationSupport.effectiveCallbackUrl(transport, params.getCallbackUrl(), options));
     OperationSupport.addPartnerParamsAndMetadata(
         parts, params.getPartnerParams(), params.getMetadata());
+    OperationSupport.addJson(parts, "device_details", params.getDeviceDetails());
 
     OperationSupport.addText(parts, "user_id", params.getUserId());
     return ApiRequest.builder()

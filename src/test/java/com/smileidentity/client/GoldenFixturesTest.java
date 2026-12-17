@@ -31,8 +31,10 @@ import com.smileidentity.generated.models.ComparisonImageType;
 import com.smileidentity.generated.models.Consent;
 import com.smileidentity.generated.models.DocumentVerificationParams;
 import com.smileidentity.generated.models.EnhancedDocumentVerificationParams;
+import com.smileidentity.generated.models.EnhancedKycIdFields;
 import com.smileidentity.generated.models.EnhancedKycParams;
 import com.smileidentity.generated.models.EnhancedKycResult;
+import com.smileidentity.generated.models.EnhancedKycUserProvidedInfo;
 import com.smileidentity.generated.models.EnrollParams;
 import com.smileidentity.generated.models.FraudReason;
 import com.smileidentity.generated.models.JobStatus;
@@ -156,7 +158,7 @@ class GoldenFixturesTest {
     RecordedRequest r = server.takeRequest();
     assertEquals("POST", r.getMethod());
     assertEquals("/v3/enhanced_kyc", r.getPath());
-    assertNull(r.getHeader("User-ID"), "user_id travels in the body, not the legacy header");
+    assertNull(r.getHeader("User-ID"), "user_id is a body field, not a header");
     assertNotNull(r.getHeader("SmileID-Token"));
     assertNull(r.getHeader("SmileID-Partner-ID"), "no Partner-ID header on enhanced_kyc");
 
@@ -300,8 +302,8 @@ class GoldenFixturesTest {
     server.takeRequest();
     RecordedRequest r = server.takeRequest();
     assertEquals("/v3/document_verification", r.getPath());
-    assertNull(r.getHeader("SmileID-Partner-ID"), "the token names the partner");
-    assertNull(r.getHeader("User-ID"), "user_id travels in the body, not the legacy header");
+    assertNull(r.getHeader("SmileID-Partner-ID"), "the spec defines no Partner-ID header");
+    assertNull(r.getHeader("User-ID"), "user_id is a body field, not a header");
 
     List<TestPart> parts = MultipartParser.parse(r);
     assertEquals("user_01h8x9y2z3a4b5c6d7e8f9g0h1", MultipartParser.single(parts, "user_id").body);
@@ -396,7 +398,7 @@ class GoldenFixturesTest {
     server.takeRequest();
     RecordedRequest r = server.takeRequest();
     assertEquals("/v3/enhanced_document_verification", r.getPath());
-    assertNull(r.getHeader("SmileID-Partner-ID"), "the token names the partner");
+    assertNull(r.getHeader("SmileID-Partner-ID"), "the spec defines no Partner-ID header");
     List<TestPart> parts = MultipartParser.parse(r);
     assertEquals("PASSPORT", MultipartParser.single(parts, "id_type").body);
     assertEquals(7, MultipartParser.byName(parts, "liveness_images").size());
@@ -420,13 +422,16 @@ class GoldenFixturesTest {
                 .country("ZA")
                 .userDetails(johnWithEmail())
                 .consent(goldenConsent())
+                .userId("user_res_1")
                 .build());
 
     server.takeRequest();
     RecordedRequest r = server.takeRequest();
     assertEquals("/v3/residency_document_verification", r.getPath());
-    assertNull(r.getHeader("SmileID-Partner-ID"), "the token names the partner");
+    assertNull(r.getHeader("SmileID-Partner-ID"), "the spec defines no Partner-ID header");
+    assertNull(r.getHeader("User-ID"));
     List<TestPart> parts = MultipartParser.parse(r);
+    assertEquals("user_res_1", MultipartParser.single(parts, "user_id").body);
     assertEquals("PASSPORT", MultipartParser.single(parts, "id_type").body);
     assertEquals("fake-visa", MultipartParser.single(parts, "visa").body);
     assertEquals(7, MultipartParser.byName(parts, "liveness_images").size());
@@ -457,8 +462,8 @@ class GoldenFixturesTest {
     server.takeRequest();
     RecordedRequest r = server.takeRequest();
     assertEquals("/v3/biometric_kyc", r.getPath());
-    assertNull(r.getHeader("SmileID-Partner-ID"), "the token names the partner");
-    assertNull(r.getHeader("User-ID"), "user_id travels in the body, not the legacy header");
+    assertNull(r.getHeader("SmileID-Partner-ID"), "the spec defines no Partner-ID header");
+    assertNull(r.getHeader("User-ID"), "user_id is a body field, not a header");
     List<TestPart> parts = MultipartParser.parse(r);
     assertEquals("user_01h8x9y2z3a4b5c6d7e8f9g0h1", MultipartParser.single(parts, "user_id").body);
     assertEquals("NIN", MultipartParser.single(parts, "id_type").body);
@@ -1483,7 +1488,9 @@ class GoldenFixturesTest {
     assertNull(r.getHeader("User-ID"), "the spec defines no User-ID header for Basic KYC");
     assertNotNull(r.getHeader("SmileID-Token"));
     assertNull(r.getHeader("SmileID-Partner-ID"));
-    return MultipartParser.parse(r);
+    List<TestPart> parts = MultipartParser.parse(r);
+    assertFalse(MultipartParser.has(parts, "user_id"), "Basic KYC has no user_id field");
+    return parts;
   }
 
   private static void assertGoldenBasicKycParts(List<TestPart> parts) {
@@ -1927,7 +1934,7 @@ class GoldenFixturesTest {
     RecordedRequest r = server.takeRequest();
     assertEquals("POST", r.getMethod());
     assertEquals("/v3/enhanced_kyc/sync", r.getPath());
-    assertNull(r.getHeader("User-ID"), "user_id travels in the body, not the legacy header");
+    assertNull(r.getHeader("User-ID"), "user_id is a body field, not a header");
     assertNotNull(r.getHeader("SmileID-Token"));
     assertNull(r.getHeader("SmileID-Partner-ID"), "no Partner-ID header on enhanced_kyc/sync");
     assertTrue(r.getHeader("Content-Type").startsWith("multipart/form-data"));
@@ -1949,11 +1956,13 @@ class GoldenFixturesTest {
             + JOB_ID
             + "/generate_v3_pdf/live?token=REDACTED",
         result.getKycReceipt());
+    assertEquals("enhanced_kyc", result.getProduct());
+    assertEquals(Collections.singletonMap("order_id", "ORD-12345"), result.getPartnerParams());
     Map<String, Object> more = result.getAdditionalProperties();
-    assertEquals(2, more.size(), "typed fields are not repeated: " + more);
-    assertEquals("enhanced_kyc", more.get("product"));
-    assertEquals(Collections.singletonMap("order_id", "ORD-12345"), more.get("partner_params"));
+    assertTrue(more.isEmpty(), "typed fields are not repeated: " + more);
     assertThrows(UnsupportedOperationException.class, () -> more.put("x", "y"));
+    assertThrows(
+        UnsupportedOperationException.class, () -> result.getPartnerParams().put("x", "y"));
   }
 
   @Test
@@ -1975,7 +1984,7 @@ class GoldenFixturesTest {
     assertEquals("user_from_body", result.getUserId());
     assertNull(result.getResponseSignature());
     assertNull(result.getResponseTimestamp());
-    assertEquals(2, result.getAdditionalProperties().size());
+    assertEquals(0, result.getAdditionalProperties().size());
   }
 
   @Test
@@ -2145,6 +2154,118 @@ class GoldenFixturesTest {
   }
 
   @Test
+  void enhancedKycSyncParsesTheFullSpecResultIntoTypedModels() throws Exception {
+    enqueueToken();
+    String body =
+        "{\"status\":\"clear\",\"message\":\"Verified\",\"reason\":null,"
+            + "\"created_at\":\"2026-03-10T12:00:00.000Z\","
+            + "\"completed_at\":\"2026-03-10T12:00:04.000Z\",\"product\":\"enhanced_kyc\","
+            + "\"partner_params\":null,\"id_fields\":"
+            + "{\"first_name\":\"v_first_name\",\"other_names\":\"v_other_names\",\"last_name\""
+            + ":\"v_last_name\",\"full_name\":\"v_full_name\",\"id_number\":\"v_id_number\",\"d"
+            + "ate_of_birth\":\"v_date_of_birth\",\"gender\":\"v_gender\",\"issuance_date\":\"v"
+            + "_issuance_date\",\"is_deceased\":false,\"expiration_date\":\"v_expiration_date\""
+            + ",\"photo_url\":\"v_photo_url\",\"phone_number\":\"v_phone_number\",\"phone_numbe"
+            + "r_2\":\"v_phone_number_2\",\"document_link\":\"v_document_link\",\"address_unpar"
+            + "sed\":\"v_address_unparsed\",\"secondary_id_number\":\"v_secondary_id_number\",\""
+            + "nationality\":\"v_nationality\",\"country_of_birth\":\"v_country_of_birth\",\"pl"
+            + "ace_of_birth\":\"v_place_of_birth\",\"place_of_issuance\":\"v_place_of_issuance\""
+            + ",\"occupation\":\"v_occupation\",\"email\":\"v_email\",\"title\":\"v_title\",\"d"
+            + "ate_of_death\":\"v_date_of_death\",\"id_status\":\"v_id_status\",\"region_of_ori"
+            + "gin\":\"v_region_of_origin\",\"local_area_of_origin\":\"v_local_area_of_origin\""
+            + ",\"marital_status\":null,\"address\":{\"address_line_1\":\"a_address_line_1\",\""
+            + "address_line_2\":\"a_address_line_2\",\"locality\":\"a_locality\",\"sub_admin_ar"
+            + "ea\":\"a_sub_admin_area\",\"main_admin_area\":\"a_main_admin_area\",\"postal_cod"
+            + "e\":\"a_postal_code\",\"country\":\"a_country\"}}"
+            + ",\"user_provided_info\":{\"given_names\":\"John\",\"last_name\":\"Doe\","
+            + "\"email\":\"john@example.com\",\"phone_number\":\"+2348012345678\","
+            + "\"id_number\":\"00000000000\"},"
+            + "\"consent\":{\"consent_given\":true},"
+            + "\"antifraud\":{\"score\":0.1},\"kyc_receipt\":null,\"future_field\":\"kept\"}";
+    server.enqueue(TestSupport.json(200, body));
+
+    EnhancedKycResult result = smile.enhancedKyc().verifySync(goldenEnhancedKyc().build());
+
+    assertEquals("clear", result.getStatus());
+    assertNull(result.getReason());
+    assertEquals("2026-03-10T12:00:00.000Z", result.getCreatedAt());
+    assertEquals("2026-03-10T12:00:04.000Z", result.getCompletedAt());
+    assertEquals("enhanced_kyc", result.getProduct());
+    assertNull(result.getPartnerParams());
+    assertEquals(Collections.singletonMap("consent_given", true), result.getConsent());
+    assertEquals(Collections.singletonMap("score", 0.1), result.getAntifraud());
+    assertThrows(UnsupportedOperationException.class, () -> result.getConsent().put("x", "y"));
+    assertThrows(UnsupportedOperationException.class, () -> result.getAntifraud().put("x", "y"));
+    EnhancedKycUserProvidedInfo info = result.getUserProvidedInfo();
+    assertEquals("John", info.getGivenNames());
+    assertEquals("Doe", info.getLastName());
+    assertEquals("john@example.com", info.getEmail());
+    assertEquals("+2348012345678", info.getPhoneNumber());
+    assertEquals("00000000000", info.getIdNumber());
+    EnhancedKycIdFields ids = result.getIdFields();
+    assertEquals("v_first_name", ids.getFirstName());
+    assertEquals("v_other_names", ids.getOtherNames());
+    assertEquals("v_last_name", ids.getLastName());
+    assertEquals("v_full_name", ids.getFullName());
+    assertEquals("v_id_number", ids.getIdNumber());
+    assertEquals("v_date_of_birth", ids.getDateOfBirth());
+    assertEquals("v_gender", ids.getGender());
+    assertEquals("v_issuance_date", ids.getIssuanceDate());
+    assertEquals(Boolean.FALSE, ids.getIsDeceased());
+    assertEquals("v_expiration_date", ids.getExpirationDate());
+    assertEquals("v_photo_url", ids.getPhotoUrl());
+    assertEquals("v_phone_number", ids.getPhoneNumber());
+    assertEquals("v_phone_number_2", ids.getPhoneNumber2());
+    assertEquals("v_document_link", ids.getDocumentLink());
+    assertEquals("v_address_unparsed", ids.getAddressUnparsed());
+    assertEquals("v_secondary_id_number", ids.getSecondaryIdNumber());
+    assertEquals("v_nationality", ids.getNationality());
+    assertEquals("v_country_of_birth", ids.getCountryOfBirth());
+    assertEquals("v_place_of_birth", ids.getPlaceOfBirth());
+    assertEquals("v_place_of_issuance", ids.getPlaceOfIssuance());
+    assertEquals("v_occupation", ids.getOccupation());
+    assertEquals("v_email", ids.getEmail());
+    assertEquals("v_title", ids.getTitle());
+    assertEquals("v_date_of_death", ids.getDateOfDeath());
+    assertEquals("v_id_status", ids.getIdStatus());
+    assertEquals("v_region_of_origin", ids.getRegionOfOrigin());
+    assertEquals("v_local_area_of_origin", ids.getLocalAreaOfOrigin());
+    assertNull(ids.getMaritalStatus());
+    assertEquals("a_address_line_1", ids.getAddress().getAddressLine1());
+    assertEquals("a_address_line_2", ids.getAddress().getAddressLine2());
+    assertEquals("a_locality", ids.getAddress().getLocality());
+    assertEquals("a_sub_admin_area", ids.getAddress().getSubAdminArea());
+    assertEquals("a_main_admin_area", ids.getAddress().getMainAdminArea());
+    assertEquals("a_postal_code", ids.getAddress().getPostalCode());
+    assertEquals("a_country", ids.getAddress().getCountry());
+    assertEquals(
+        Collections.singletonMap("future_field", "kept"), result.getAdditionalProperties());
+  }
+
+  @Test
+  void aRequestBuiltWithTheLegacyHeaderOptionsStillSendsThem() throws Exception {
+    enqueueToken();
+    server.enqueue(TestSupport.json(202, ACCEPTED_LOWER));
+
+    smile
+        .transport()
+        .execute(
+            ApiRequest.builder()
+                .method("GET")
+                .path("/v3/services/bank_codes")
+                .authenticated(true)
+                .partnerIdHeader(true)
+                .userIdHeader("user_legacy")
+                .build(),
+            AcceptedResponse.class);
+
+    server.takeRequest();
+    RecordedRequest r = server.takeRequest();
+    assertEquals(TestSupport.PARTNER_ID, r.getHeader("SmileID-Partner-ID"));
+    assertEquals("user_legacy", r.getHeader("User-ID"));
+  }
+
+  @Test
   void enhancedKycErrorResultParsesWithNullFields() throws Exception {
     enqueueToken();
     server.enqueue(
@@ -2161,6 +2282,10 @@ class GoldenFixturesTest {
     assertEquals("service_unavailable", result.getReason());
     assertEquals("Error: external service unavailable", result.getMessage());
     assertNull(result.getKycReceipt());
+    assertNull(result.getIdFields());
+    assertNull(result.getUserProvidedInfo());
+    assertNull(result.getConsent());
+    assertNull(result.getAntifraud());
     assertTrue(result.getAdditionalProperties().isEmpty());
   }
 }

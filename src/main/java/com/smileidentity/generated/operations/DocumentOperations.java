@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * Thin operation functions for POST /v3/document_verification and POST
  * /v3/enhanced_document_verification (spec §6.2, §6.3), and POST
- * /v3/residency_document_verification. All require the SmileID-Partner-ID header. Not retryable.
+ * /v3/residency_document_verification. Not retryable.
  */
 public final class DocumentOperations {
 
@@ -38,7 +38,6 @@ public final class DocumentOperations {
         parts, "document_back", params.getDocumentBack(), "document_back.jpg");
     OperationSupport.addText(parts, "country", params.getCountry());
     OperationSupport.addText(parts, "id_type", params.getIdType());
-    OperationSupport.addText(parts, "user_id", params.getUserId());
     OperationSupport.addUserDetailsAndConsent(parts, params.getUserDetails(), params.getConsent());
     OperationSupport.addText(
         parts,
@@ -47,6 +46,7 @@ public final class DocumentOperations {
     OperationSupport.addPartnerParamsAndMetadata(
         parts, params.getPartnerParams(), params.getMetadata());
 
+    OperationSupport.addText(parts, "user_id", params.getUserId());
     return ApiRequest.builder()
         .method("POST")
         .path("/v3/document_verification")
@@ -74,7 +74,6 @@ public final class DocumentOperations {
         parts, "document_back", params.getDocumentBack(), "document_back.jpg");
     OperationSupport.addText(parts, "country", params.getCountry());
     OperationSupport.addText(parts, "id_type", params.getIdType());
-    OperationSupport.addText(parts, "user_id", params.getUserId());
     OperationSupport.addUserDetailsAndConsent(parts, params.getUserDetails(), params.getConsent());
     OperationSupport.addText(
         parts,
@@ -83,6 +82,7 @@ public final class DocumentOperations {
     OperationSupport.addPartnerParamsAndMetadata(
         parts, params.getPartnerParams(), params.getMetadata());
 
+    OperationSupport.addText(parts, "user_id", params.getUserId());
     return ApiRequest.builder()
         .method("POST")
         .path("/v3/enhanced_document_verification")
@@ -111,7 +111,6 @@ public final class DocumentOperations {
     OperationSupport.addDocumentBinary(parts, "visa", params.getVisa(), "visa.jpg");
     OperationSupport.addText(parts, "country", params.getCountry());
     OperationSupport.addText(parts, "id_type", params.getIdType());
-    OperationSupport.addText(parts, "user_id", params.getUserId());
     OperationSupport.addUserDetailsAndConsent(parts, params.getUserDetails(), params.getConsent());
     OperationSupport.addText(
         parts,
@@ -120,6 +119,7 @@ public final class DocumentOperations {
     OperationSupport.addPartnerParamsAndMetadata(
         parts, params.getPartnerParams(), params.getMetadata());
 
+    OperationSupport.addText(parts, "user_id", params.getUserId());
     return ApiRequest.builder()
         .method("POST")
         .path("/v3/residency_document_verification")

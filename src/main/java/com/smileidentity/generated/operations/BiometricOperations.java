@@ -36,7 +36,6 @@ public final class BiometricOperations {
     OperationSupport.addText(parts, "country", params.getCountry());
     OperationSupport.addText(parts, "id_type", params.getIdType());
     OperationSupport.addText(parts, "id_number", params.getIdNumber());
-    OperationSupport.addText(parts, "user_id", params.getUserId());
     OperationSupport.addUserDetailsAndConsent(parts, params.getUserDetails(), params.getConsent());
     OperationSupport.addText(
         parts,
@@ -46,6 +45,7 @@ public final class BiometricOperations {
     OperationSupport.addPartnerParamsAndMetadata(
         parts, params.getPartnerParams(), params.getMetadata());
 
+    OperationSupport.addText(parts, "user_id", params.getUserId());
     return ApiRequest.builder()
         .method("POST")
         .path("/v3/biometric_kyc")
@@ -61,8 +61,6 @@ public final class BiometricOperations {
     OperationSupport.addBinary(
         parts, "selfie_image", params.getSelfieImage(), "selfie.jpg", OperationSupport.IMAGE_JPEG);
     OperationSupport.addLivenessImages(parts, params.getLivenessImages());
-    // user_id is a body field. allow_new_enroll is a token grant, never part of the body.
-    OperationSupport.addText(parts, "user_id", params.getUserId());
     OperationSupport.addUserDetailsAndConsent(parts, params.getUserDetails(), params.getConsent());
     OperationSupport.addText(
         parts,
@@ -72,6 +70,8 @@ public final class BiometricOperations {
     OperationSupport.addPartnerParamsAndMetadata(
         parts, params.getPartnerParams(), params.getMetadata());
 
+    OperationSupport.addText(parts, "user_id", params.getUserId());
+    // allow_new_enroll is a token grant (set on the request below), never part of the body.
     ApiRequest request =
         ApiRequest.builder()
             .method("POST")
@@ -87,7 +87,7 @@ public final class BiometricOperations {
   public static AcceptedResponse authentication(
       Transport transport, AuthenticationParams params, RequestOptions options) {
     List<Part> parts = new ArrayList<>();
-    // Routing note (§6.6): user_id goes in the body, not the User-ID header.
+    // Routing note (§6.6): user_id goes in the body.
     OperationSupport.addText(parts, "user_id", params.getUserId());
     OperationSupport.addBinary(
         parts, "selfie_image", params.getSelfieImage(), "selfie.jpg", OperationSupport.IMAGE_JPEG);

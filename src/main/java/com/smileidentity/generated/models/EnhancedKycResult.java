@@ -11,8 +11,8 @@ import java.util.Map;
  * which is the same payload the async job POSTs to the callback URL. {@code status} is "clear",
  * "attention", "block" or "error".
  *
- * <p>The spec leaves the payload open, so only the fields below are typed. Every other field is
- * kept, as parsed JSON, in {@link #getAdditionalProperties()}.
+ * <p>Any field the spec does not define is kept, as parsed JSON, in {@link
+ * #getAdditionalProperties()}.
  */
 public final class EnhancedKycResult {
 
@@ -39,6 +39,30 @@ public final class EnhancedKycResult {
 
   @JsonProperty("response_timestamp")
   private String responseTimestamp;
+
+  @JsonProperty("created_at")
+  private String createdAt;
+
+  @JsonProperty("completed_at")
+  private String completedAt;
+
+  @JsonProperty("product")
+  private String product;
+
+  @JsonProperty("partner_params")
+  private Map<String, Object> partnerParams;
+
+  @JsonProperty("id_fields")
+  private EnhancedKycIdFields idFields;
+
+  @JsonProperty("user_provided_info")
+  private EnhancedKycUserProvidedInfo userProvidedInfo;
+
+  @JsonProperty("consent")
+  private Map<String, Object> consent;
+
+  @JsonProperty("antifraud")
+  private Map<String, Object> antifraud;
 
   private final Map<String, Object> additionalProperties = new LinkedHashMap<>();
 
@@ -91,6 +115,52 @@ public final class EnhancedKycResult {
    */
   public String getResponseTimestamp() {
     return responseTimestamp;
+  }
+
+  /** When the verification started, as an ISO 8601 date-time. */
+  public String getCreatedAt() {
+    return createdAt;
+  }
+
+  /** When the verification reached its outcome, as an ISO 8601 date-time; null when absent. */
+  public String getCompletedAt() {
+    return completedAt;
+  }
+
+  /** Always {@code enhanced_kyc}. */
+  public String getProduct() {
+    return product;
+  }
+
+  /** The {@code partner_params} from the request, echoed back; null when none were sent. */
+  public Map<String, Object> getPartnerParams() {
+    return partnerParams == null ? null : Collections.unmodifiableMap(partnerParams);
+  }
+
+  /**
+   * What the ID authority returned for this ID. Null on block and error outcomes, and when no
+   * lookup was made.
+   */
+  public EnhancedKycIdFields getIdFields() {
+    return idFields;
+  }
+
+  /** The identity details submitted with the request, echoed back. */
+  public EnhancedKycUserProvidedInfo getUserProvidedInfo() {
+    return userProvidedInfo;
+  }
+
+  /** The ISO 27560 consent record for this verification, keyed by its wire names. */
+  public Map<String, Object> getConsent() {
+    return consent == null ? null : Collections.unmodifiableMap(consent);
+  }
+
+  /**
+   * Fraud risk score and triggered indicator groups, keyed by wire name. Null on an error outcome,
+   * and when no risk was scored.
+   */
+  public Map<String, Object> getAntifraud() {
+    return antifraud == null ? null : Collections.unmodifiableMap(antifraud);
   }
 
   /** Every other field of the payload, keyed by its wire name. Never null; read-only. */

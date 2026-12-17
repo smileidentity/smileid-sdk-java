@@ -143,7 +143,7 @@ public final class EnhancedKycParams {
       return this;
     }
 
-    /** Sent as the User-ID header (spec §6.1). */
+    /** Sent as the {@code user_id} body field, and as the token's user. */
     public Builder userId(String userId) {
       this.userId = userId;
       return this;

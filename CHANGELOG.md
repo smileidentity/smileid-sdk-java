@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+* `JobStatus.getCreatedAt()`, from the `created_at` field that `GET /v3/status/{job_id}` always returns: when the API generated the status response.
+* `services().idStatus(country, idType, sandboxStatus, options)` takes an optional `sandbox_status` query parameter, for sandbox only. It fakes the provider's state: `online` (the default), `interruption`, `offline` or `no_data` (a 400 no-data error). Production ignores it but still rejects a value not on that list. Null sends nothing.
+
+### Changed
+
+* `allowNewEnroll(true)` on `biometric().enroll` and `biometric().compare` now takes effect: a passing job replaces the enrolled user's selfie. Until now the SDK sent it in the job body, where the API discards it, so check any call that passes it before you upgrade. It is a token grant, so the SDK now sends it on the `POST /v3/token` request, as it does `use_enrolled_image`. It needs `userId`, which the SDK binds into the same token, and throws `ValidationException` before any request without one. `ApiRequest.Builder.allowNewEnroll(boolean)` carries the grant; a token request with both this and `use_enrolled_image` throws `ValidationException` too.
+
 ## [13.6.0] - 2026-12-09
 
 ### Added

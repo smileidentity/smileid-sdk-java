@@ -378,7 +378,7 @@ class GoldenFixturesTest {
   // ------------------------------------------- 6.3 enhanced_document_verification
 
   @Test
-  void enhancedDocumentVerificationRequiresPartnerIdHeaderAndIdType() throws Exception {
+  void enhancedDocumentVerificationSendsNoPartnerIdHeaderAndRequiresIdType() throws Exception {
     enqueueToken();
     server.enqueue(TestSupport.json(202, ACCEPTED_LOWER));
 
@@ -517,16 +517,19 @@ class GoldenFixturesTest {
                     .userId("user_enroll_1")
                     .build());
 
-    server.takeRequest();
+    List<TestPart> claims = MultipartParser.parse(server.takeRequest());
+    assertEquals("true", MultipartParser.single(claims, "allow_new_enroll").body);
+    assertEquals("user_enroll_1", MultipartParser.single(claims, "user_id").body);
+    assertEquals("smart_selfie_registration", MultipartParser.single(claims, "product").body);
+    assertFalse(MultipartParser.has(claims, "use_enrolled_image"));
     RecordedRequest r = server.takeRequest();
     assertEquals("/v3/registration", r.getPath());
     assertNull(r.getHeader("SmileID-Partner-ID"));
-    assertNull(r.getHeader("User-ID"), "user_id is a body field, not a header");
+    assertNull(r.getHeader("User-ID"), "user_id travels in the body, not the legacy header");
     List<TestPart> parts = MultipartParser.parse(r);
     assertEquals("user_enroll_1", MultipartParser.single(parts, "user_id").body);
-    assertEquals("true", MultipartParser.single(parts, "allow_new_enroll").body);
+    assertFalse(MultipartParser.has(parts, "allow_new_enroll"), "the grant is a token claim only");
     assertEquals(8, MultipartParser.byName(parts, "liveness_images").size());
-    assertTrue(MultipartParser.has(parts, "user_id"), "user_id travels in the body");
     assertTrue(accepted.isAccepted());
   }
 
@@ -601,7 +604,8 @@ class GoldenFixturesTest {
             200,
             "{\"status\":\"clear\",\"job_id\":\"job_01h2xcejqtf2nbrexx3vqjhp41\","
                 + "\"user_id\":\"user_01h8x9y2z3a4b5c6d7e8f9g0h1\","
-                + "\"message\":\"Job completed\"}"));
+                + "\"message\":\"Job completed\","
+                + "\"created_at\":\"2026-07-07T12:34:56.000Z\"}"));
 
     JobStatus status = smile.verifications().retrieve("job_01h2xcejqtf2nbrexx3vqjhp41");
 
@@ -613,6 +617,25 @@ class GoldenFixturesTest {
     assertTrue(status.isComplete());
     assertEquals("clear", status.getStatus());
     assertEquals("Job completed", status.getMessage());
+    assertEquals("2026-07-07T12:34:56.000Z", status.getCreatedAt());
+  }
+
+  @Test
+  void idStatusSendsSandboxStatusOnlyWhenSet() throws Exception {
+    enqueueToken();
+    server.enqueue(TestSupport.idStatusOk());
+    enqueueToken();
+    server.enqueue(TestSupport.idStatusOk());
+
+    smile.services().idStatus("NG", "NIN", "offline", RequestOptions.none());
+    smile.services().idStatus("NG", "NIN", null, RequestOptions.none());
+
+    server.takeRequest();
+    assertEquals(
+        "/v3/services/id_status?country=NG&id_type=NIN&sandbox_status=offline",
+        server.takeRequest().getPath());
+    server.takeRequest();
+    assertEquals("/v3/services/id_status?country=NG&id_type=NIN", server.takeRequest().getPath());
   }
 
   @Test
@@ -1501,7 +1524,9 @@ class GoldenFixturesTest {
 
     AcceptedResponse accepted = smile.basicKyc().verify(goldenBasicKyc().build());
 
-    assertGoldenBasicKycParts(takeBasicKycRequest("/v3/basic_kyc", "basic_kyc"));
+    List<TestPart> parts = takeBasicKycRequest("/v3/basic_kyc", "basic_kyc");
+    assertGoldenBasicKycParts(parts);
+    assertFalse(MultipartParser.has(parts, "user_id"));
     assertTrue(accepted.isAccepted());
     assertEquals(JOB_ID, accepted.getJobId());
   }
@@ -1513,7 +1538,9 @@ class GoldenFixturesTest {
 
     BasicKycResult result = smile.basicKyc().verifySync(goldenBasicKyc().build());
 
-    assertGoldenBasicKycParts(takeBasicKycRequest("/v3/basic_kyc/sync", "basic_kyc"));
+    List<TestPart> parts = takeBasicKycRequest("/v3/basic_kyc/sync", "basic_kyc");
+    assertGoldenBasicKycParts(parts);
+    assertFalse(MultipartParser.has(parts, "user_id"));
     assertNull(result.getJobId(), "no SmileID-Job-ID header, so no job id");
     assertEquals("attention", result.getStatus());
     assertEquals("Verification completed: partial match.", result.getMessage());

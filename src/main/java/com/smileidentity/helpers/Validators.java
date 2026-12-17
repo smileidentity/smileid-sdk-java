@@ -72,6 +72,13 @@ public final class Validators {
     }
   }
 
+  /** allow_new_enroll: true is a token grant bound to a user, so it needs a user_id. */
+  public static void requireUserIdForAllowNewEnroll(Boolean allowNewEnroll, String userId) {
+    if (Boolean.TRUE.equals(allowNewEnroll) && (userId == null || userId.trim().isEmpty())) {
+      throw new ValidationException("user_id is required when allow_new_enroll is true");
+    }
+  }
+
   /** Biometric KYC needs user_id when use_enrolled_image is true, otherwise both images. */
   public static void validateBiometricKycInputs(
       BiometricKycParams params, boolean useEnrolledImage) {

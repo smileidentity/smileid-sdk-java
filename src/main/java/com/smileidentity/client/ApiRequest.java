@@ -22,6 +22,7 @@ public final class ApiRequest {
   private final boolean authenticated;
   private final boolean partnerIdHeader;
   private final String userIdHeader;
+  private final boolean allowNewEnroll;
   private final BodyKind bodyKind;
   private final List<Part> parts;
   private final Object jsonBody;
@@ -40,6 +41,7 @@ public final class ApiRequest {
     this.authenticated = b.authenticated;
     this.partnerIdHeader = b.partnerIdHeader;
     this.userIdHeader = b.userIdHeader;
+    this.allowNewEnroll = b.allowNewEnroll;
     this.bodyKind = b.bodyKind;
     this.parts = Collections.unmodifiableList(b.parts);
     this.jsonBody = b.jsonBody;
@@ -59,6 +61,7 @@ public final class ApiRequest {
     this.authenticated = src.authenticated;
     this.partnerIdHeader = src.partnerIdHeader;
     this.userIdHeader = src.userIdHeader;
+    this.allowNewEnroll = src.allowNewEnroll;
     this.bodyKind = src.bodyKind;
     List<Part> kept = new ArrayList<>();
     for (Part part : src.parts) {
@@ -107,6 +110,14 @@ public final class ApiRequest {
 
   public boolean isPartnerIdHeader() {
     return partnerIdHeader;
+  }
+
+  /**
+   * Whether the job's token is granted {@code allow_new_enroll}: a passing job then replaces the
+   * user's enrolled selfie. It is a token grant, so it is never part of the job body.
+   */
+  public boolean isAllowNewEnroll() {
+    return allowNewEnroll;
   }
 
   public String getUserIdHeader() {
@@ -169,6 +180,7 @@ public final class ApiRequest {
     private boolean authenticated;
     private boolean partnerIdHeader;
     private String userIdHeader;
+    private boolean allowNewEnroll;
     private BodyKind bodyKind = BodyKind.NONE;
     private final List<Part> parts = new ArrayList<>();
     private Object jsonBody;
@@ -211,6 +223,12 @@ public final class ApiRequest {
 
     public Builder userIdHeader(String userIdHeader) {
       this.userIdHeader = userIdHeader;
+      return this;
+    }
+
+    /** Binds the {@code allow_new_enroll} grant into this job's token. It needs a user ID. */
+    public Builder allowNewEnroll(boolean allowNewEnroll) {
+      this.allowNewEnroll = allowNewEnroll;
       return this;
     }
 

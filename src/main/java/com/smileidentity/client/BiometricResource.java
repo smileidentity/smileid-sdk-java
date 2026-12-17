@@ -23,6 +23,7 @@ public final class BiometricResource {
 
   public AcceptedResponse enroll(EnrollParams params, RequestOptions options) {
     Validators.requireEmailOrPhone(params.getUserDetails());
+    Validators.requireUserIdForAllowNewEnroll(params.getAllowNewEnroll(), params.getUserId());
     return BiometricOperations.registration(transport, params, options);
   }
 
@@ -44,6 +45,7 @@ public final class BiometricResource {
 
   public AcceptedResponse compare(CompareParams params, RequestOptions options) {
     Validators.requireEmailOrPhone(params.getUserDetails());
+    Validators.requireUserIdForAllowNewEnroll(params.getAllowNewEnroll(), params.getUserId());
     return BiometricOperations.compare(transport, params, options);
   }
 }

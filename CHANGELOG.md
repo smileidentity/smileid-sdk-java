@@ -7,10 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [13.7.0] - 2026-12-18
+
 ### Added
 
 * `JobStatus.getCreatedAt()`, from the `created_at` field that `GET /v3/status/{job_id}` always returns: when the API generated the status response.
 * `services().idStatus(country, idType, sandboxStatus, options)` takes an optional `sandbox_status` query parameter, for sandbox only. It fakes the provider's state: `online` (the default), `interruption`, `offline` or `no_data` (a 400 no-data error). Production ignores it but still rejects a value not on that list. Null sends nothing.
+* `deviceDetails(List<DeviceDetailEntry>)` on the params of every operation that takes `metadata` (Phone, Address, AML, AML monitoring, Basic KYC, Enhanced KYC, registration, authentication, compare, Biometric KYC, and the three document operations), sent as the `device_details` part, matching API spec v3.1303.0. Use the new `DeviceDetailEntry` with the name `ip` to give the end user's IP address when you call the API from your server. Send either `deviceDetails` or `metadata`, not both.
+* `EnhancedKycResult.getDeviceSignals()` returns the `device_signals` of the Enhanced KYC result, including `device_details` with the IP address and where it was. It is no longer in `getAdditionalProperties()`.
 
 ### Changed
 
@@ -127,7 +131,8 @@ First public release.
 - A typed error hierarchy under `com.smileidentity.errors`, one class per
   HTTP status plus connection and timeout failures.
 
-[Unreleased]: https://github.com/smileidentity/smileid-sdk-java/compare/v13.6.0...HEAD
+[Unreleased]: https://github.com/smileidentity/smileid-sdk-java/compare/v13.7.0...HEAD
+[13.7.0]: https://github.com/smileidentity/smileid-sdk-java/compare/v13.6.0...v13.7.0
 [13.6.0]: https://github.com/smileidentity/smileid-sdk-java/compare/v13.5.0...v13.6.0
 [13.5.0]: https://github.com/smileidentity/smileid-sdk-java/compare/v13.4.0...v13.5.0
 [13.4.0]: https://github.com/smileidentity/smileid-sdk-java/compare/v13.3.0...v13.4.0

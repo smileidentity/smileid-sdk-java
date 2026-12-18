@@ -57,6 +57,7 @@ public final class BasicKycOperations {
     OperationSupport.addText(parts, "operator", params.getOperator());
     OperationSupport.addPartnerParamsAndMetadata(
         parts, params.getPartnerParams(), params.getMetadata());
+    OperationSupport.addJson(parts, "device_details", params.getDeviceDetails());
     return ApiRequest.builder()
         .method("POST")
         .path(path)

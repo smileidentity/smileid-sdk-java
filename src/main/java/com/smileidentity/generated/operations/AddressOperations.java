@@ -31,6 +31,7 @@ public final class AddressOperations {
         OperationSupport.effectiveCallbackUrl(transport, params.getCallbackUrl(), options));
     OperationSupport.addPartnerParamsAndMetadata(
         parts, params.getPartnerParams(), params.getMetadata());
+    OperationSupport.addJson(parts, "device_details", params.getDeviceDetails());
     ApiRequest request =
         ApiRequest.builder()
             .method("POST")

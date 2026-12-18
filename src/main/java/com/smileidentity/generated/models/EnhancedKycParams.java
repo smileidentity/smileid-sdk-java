@@ -16,6 +16,7 @@ public final class EnhancedKycParams {
   private final String operator;
   private final Map<String, String> partnerParams;
   private final List<MetadataEntry> metadata;
+  private final List<DeviceDetailEntry> deviceDetails;
   private final String userId;
 
   private EnhancedKycParams(Builder b) {
@@ -29,6 +30,7 @@ public final class EnhancedKycParams {
     this.operator = b.operator;
     this.partnerParams = b.partnerParams;
     this.metadata = b.metadata;
+    this.deviceDetails = b.deviceDetails;
     this.userId = b.userId;
   }
 
@@ -76,6 +78,10 @@ public final class EnhancedKycParams {
     return metadata;
   }
 
+  public List<DeviceDetailEntry> getDeviceDetails() {
+    return deviceDetails;
+  }
+
   public String getUserId() {
     return userId;
   }
@@ -91,6 +97,7 @@ public final class EnhancedKycParams {
     private String operator;
     private Map<String, String> partnerParams;
     private List<MetadataEntry> metadata;
+    private List<DeviceDetailEntry> deviceDetails;
     private String userId;
 
     public Builder country(String country) {
@@ -140,6 +147,15 @@ public final class EnhancedKycParams {
 
     public Builder metadata(List<MetadataEntry> metadata) {
       this.metadata = metadata;
+      return this;
+    }
+
+    /**
+     * Details of the end user's device. Smile ID reads only the entry named {@code ip}. Send either
+     * this or {@code metadata}, not both.
+     */
+    public Builder deviceDetails(List<DeviceDetailEntry> deviceDetails) {
+      this.deviceDetails = deviceDetails;
       return this;
     }
 

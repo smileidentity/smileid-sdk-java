@@ -44,6 +44,7 @@ public final class BiometricOperations {
     OperationSupport.addNumber(parts, "sandbox_result", params.getSandboxResult());
     OperationSupport.addPartnerParamsAndMetadata(
         parts, params.getPartnerParams(), params.getMetadata());
+    OperationSupport.addJson(parts, "device_details", params.getDeviceDetails());
 
     OperationSupport.addText(parts, "user_id", params.getUserId());
     return ApiRequest.builder()
@@ -69,6 +70,7 @@ public final class BiometricOperations {
     OperationSupport.addNumber(parts, "sandbox_result", params.getSandboxResult());
     OperationSupport.addPartnerParamsAndMetadata(
         parts, params.getPartnerParams(), params.getMetadata());
+    OperationSupport.addJson(parts, "device_details", params.getDeviceDetails());
 
     OperationSupport.addText(parts, "user_id", params.getUserId());
     // allow_new_enroll is a token grant (set on the request below), never part of the body.
@@ -100,6 +102,7 @@ public final class BiometricOperations {
     OperationSupport.addNumber(parts, "sandbox_result", params.getSandboxResult());
     OperationSupport.addPartnerParamsAndMetadata(
         parts, params.getPartnerParams(), params.getMetadata());
+    OperationSupport.addJson(parts, "device_details", params.getDeviceDetails());
 
     ApiRequest request =
         ApiRequest.builder()
@@ -138,6 +141,7 @@ public final class BiometricOperations {
     OperationSupport.addNumber(parts, "sandbox_result", params.getSandboxResult());
     OperationSupport.addPartnerParamsAndMetadata(
         parts, params.getPartnerParams(), params.getMetadata());
+    OperationSupport.addJson(parts, "device_details", params.getDeviceDetails());
 
     ApiRequest request =
         ApiRequest.builder()

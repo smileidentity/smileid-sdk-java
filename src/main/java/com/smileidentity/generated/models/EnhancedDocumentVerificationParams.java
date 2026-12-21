@@ -21,6 +21,7 @@ public final class EnhancedDocumentVerificationParams {
   private final String callbackUrl;
   private final Map<String, String> partnerParams;
   private final List<MetadataEntry> metadata;
+  private final List<DeviceDetailEntry> deviceDetails;
   private final String userId;
 
   private EnhancedDocumentVerificationParams(Builder b) {
@@ -35,6 +36,7 @@ public final class EnhancedDocumentVerificationParams {
     this.callbackUrl = b.callbackUrl;
     this.partnerParams = b.partnerParams;
     this.metadata = b.metadata;
+    this.deviceDetails = b.deviceDetails;
     this.userId = b.userId;
   }
 
@@ -86,6 +88,10 @@ public final class EnhancedDocumentVerificationParams {
     return metadata;
   }
 
+  public List<DeviceDetailEntry> getDeviceDetails() {
+    return deviceDetails;
+  }
+
   public String getUserId() {
     return userId;
   }
@@ -102,6 +108,7 @@ public final class EnhancedDocumentVerificationParams {
     private String callbackUrl;
     private Map<String, String> partnerParams;
     private List<MetadataEntry> metadata;
+    private List<DeviceDetailEntry> deviceDetails;
     private String userId;
 
     public Builder selfieImage(BinaryInput selfieImage) {
@@ -157,6 +164,15 @@ public final class EnhancedDocumentVerificationParams {
 
     public Builder metadata(List<MetadataEntry> metadata) {
       this.metadata = metadata;
+      return this;
+    }
+
+    /**
+     * Details of the end user's device. Smile ID reads only the entry named {@code ip}. Send either
+     * this or {@code metadata}, not both.
+     */
+    public Builder deviceDetails(List<DeviceDetailEntry> deviceDetails) {
+      this.deviceDetails = deviceDetails;
       return this;
     }
 

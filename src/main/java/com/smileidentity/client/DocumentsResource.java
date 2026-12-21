@@ -138,6 +138,7 @@ public final class DocumentsResource {
         .callbackUrl(p.getCallbackUrl())
         .partnerParams(p.getPartnerParams())
         .metadata(p.getMetadata())
+        .deviceDetails(p.getDeviceDetails())
         .userId(p.getUserId())
         .build();
   }

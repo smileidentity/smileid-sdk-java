@@ -19,6 +19,7 @@ public final class AuthenticationParams {
   private final Number sandboxResult;
   private final Map<String, String> partnerParams;
   private final List<MetadataEntry> metadata;
+  private final List<DeviceDetailEntry> deviceDetails;
 
   private AuthenticationParams(Builder b) {
     this.userId = b.userId;
@@ -30,6 +31,7 @@ public final class AuthenticationParams {
     this.sandboxResult = b.sandboxResult;
     this.partnerParams = b.partnerParams;
     this.metadata = b.metadata;
+    this.deviceDetails = b.deviceDetails;
   }
 
   public static Builder builder() {
@@ -72,6 +74,10 @@ public final class AuthenticationParams {
     return metadata;
   }
 
+  public List<DeviceDetailEntry> getDeviceDetails() {
+    return deviceDetails;
+  }
+
   public static final class Builder {
     private String userId;
     private BinaryInput selfieImage;
@@ -82,6 +88,7 @@ public final class AuthenticationParams {
     private Number sandboxResult;
     private Map<String, String> partnerParams;
     private List<MetadataEntry> metadata;
+    private List<DeviceDetailEntry> deviceDetails;
 
     /** Required: must match an enrolled user (spec §6.6). Sent as a body field. */
     public Builder userId(String userId) {
@@ -126,6 +133,15 @@ public final class AuthenticationParams {
 
     public Builder metadata(List<MetadataEntry> metadata) {
       this.metadata = metadata;
+      return this;
+    }
+
+    /**
+     * Details of the end user's device. Smile ID reads only the entry named {@code ip}. Send either
+     * this or {@code metadata}, not both.
+     */
+    public Builder deviceDetails(List<DeviceDetailEntry> deviceDetails) {
+      this.deviceDetails = deviceDetails;
       return this;
     }
 
